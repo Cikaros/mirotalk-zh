@@ -1,5 +1,7 @@
 'use strict';
 
+const { t } = require('./lib/uiText');
+
 /**
  * Server-authoritative room quizzes.
  *
@@ -86,10 +88,10 @@ function list(roomId) {
  * @returns {{ question?: object, error?: string }}
  */
 function parseQuestion(raw) {
-    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.options)) return { error: 'Invalid request' };
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.options)) return { error: t('Invalid request') };
     const text = cleanText(raw.question, LIMITS.MAX_QUESTION_LENGTH);
-    if (!text) return { error: 'Every question needs a text' };
-    if (!Number.isInteger(raw.correct)) return { error: 'Mark the correct answer of every question' };
+    if (!text) return { error: t('Every question needs a text') };
+    if (!Number.isInteger(raw.correct)) return { error: t('Mark the correct answer of every question') };
 
     const options = [];
     const seen = new Map(); // lowercased text -> kept index
@@ -106,9 +108,9 @@ function parseQuestion(raw) {
         // A duplicate of the correct option points to the kept one
         if (rawIndex === raw.correct) correct = seen.get(key);
     });
-    if (options.length < LIMITS.MIN_OPTIONS) return { error: 'At least 2 different options are required' };
-    if (options.length > LIMITS.MAX_OPTIONS) return { error: 'Too many options' };
-    if (correct < 0) return { error: 'Mark the correct answer of every question' };
+    if (options.length < LIMITS.MIN_OPTIONS) return { error: t('At least 2 different options are required') };
+    if (options.length > LIMITS.MAX_OPTIONS) return { error: t('Too many options') };
+    if (correct < 0) return { error: t('Mark the correct answer of every question') };
 
     return { question: { text, options, correct, state: 'pending', answers: new Map() } };
 }
@@ -121,16 +123,16 @@ function parseQuestion(raw) {
  * @returns {{ quiz?: object, error?: string }}
  */
 function create(roomId, data, creator) {
-    if (!roomId || !creator?.key) return { error: 'Invalid request' };
-    if (!data || typeof data !== 'object') return { error: 'Invalid request' };
+    if (!roomId || !creator?.key) return { error: t('Invalid request') };
+    if (!data || typeof data !== 'object') return { error: t('Invalid request') };
 
     const title = cleanText(data.title, LIMITS.MAX_TITLE_LENGTH);
-    if (!title) return { error: 'The quiz title is required' };
-    if (!MODES.includes(data.mode)) return { error: 'Invalid request' };
+    if (!title) return { error: t('The quiz title is required') };
+    if (!MODES.includes(data.mode)) return { error: t('Invalid request') };
 
-    if (!Array.isArray(data.questions)) return { error: 'Invalid request' };
-    if (data.questions.length < LIMITS.MIN_QUESTIONS) return { error: 'At least one question is required' };
-    if (data.questions.length > LIMITS.MAX_QUESTIONS) return { error: 'Too many questions' };
+    if (!Array.isArray(data.questions)) return { error: t('Invalid request') };
+    if (data.questions.length < LIMITS.MIN_QUESTIONS) return { error: t('At least one question is required') };
+    if (data.questions.length > LIMITS.MAX_QUESTIONS) return { error: t('Too many questions') };
     const questions = [];
     for (const raw of data.questions) {
         const { question, error } = parseQuestion(raw);
@@ -139,7 +141,7 @@ function create(roomId, data, creator) {
     }
 
     const room = getRoom(roomId, true);
-    if (room.size >= LIMITS.MAX_QUIZZES_PER_ROOM) return { error: 'The maximum number of quizzes has been reached' };
+    if (room.size >= LIMITS.MAX_QUIZZES_PER_ROOM) return { error: t('The maximum number of quizzes has been reached') };
 
     const quiz = {
         id: crypto.randomUUID(),
@@ -165,8 +167,8 @@ function create(roomId, data, creator) {
  * @returns {{ quiz?: object, error?: string }}
  */
 function start(quiz) {
-    if (!quiz) return { error: 'Quiz not found' };
-    if (quiz.status !== 'ready') return { error: 'The quiz has already started' };
+    if (!quiz) return { error: t('Quiz not found') };
+    if (quiz.status !== 'ready') return { error: t('The quiz has already started') };
     quiz.status = 'running';
     if (quiz.mode === 'step') {
         quiz.current = 0;
@@ -183,10 +185,10 @@ function start(quiz) {
  * @returns {{ quiz?: object, error?: string }}
  */
 function reveal(quiz) {
-    if (!quiz) return { error: 'Quiz not found' };
-    if (quiz.status !== 'running' || quiz.mode !== 'step') return { error: 'Invalid request' };
+    if (!quiz) return { error: t('Quiz not found') };
+    if (quiz.status !== 'running' || quiz.mode !== 'step') return { error: t('Invalid request') };
     const question = quiz.questions[quiz.current];
-    if (question.state !== 'open') return { error: 'Invalid request' };
+    if (question.state !== 'open') return { error: t('Invalid request') };
     question.state = 'revealed';
     return { quiz };
 }
@@ -197,9 +199,9 @@ function reveal(quiz) {
  * @returns {{ quiz?: object, error?: string }}
  */
 function next(quiz) {
-    if (!quiz) return { error: 'Quiz not found' };
-    if (quiz.status !== 'running' || quiz.mode !== 'step') return { error: 'Invalid request' };
-    if (quiz.current >= quiz.questions.length - 1) return { error: 'This is the last question' };
+    if (!quiz) return { error: t('Quiz not found') };
+    if (quiz.status !== 'running' || quiz.mode !== 'step') return { error: t('Invalid request') };
+    if (quiz.current >= quiz.questions.length - 1) return { error: t('This is the last question') };
     quiz.questions[quiz.current].state = 'revealed';
     quiz.current++;
     quiz.questions[quiz.current].state = 'open';
@@ -212,8 +214,8 @@ function next(quiz) {
  * @returns {{ quiz?: object, error?: string }}
  */
 function finish(quiz) {
-    if (!quiz) return { error: 'Quiz not found' };
-    if (quiz.status !== 'running') return { error: 'Invalid request' };
+    if (!quiz) return { error: t('Quiz not found') };
+    if (quiz.status !== 'running') return { error: t('Invalid request') };
     quiz.status = 'finished';
     quiz.questions.forEach((question) => {
         if (question.state === 'open') question.state = 'revealed';
@@ -232,17 +234,17 @@ function finish(quiz) {
  */
 function answer(roomId, quizId, voter, questionIndex, option) {
     const quiz = get(roomId, quizId);
-    if (!quiz) return { error: 'Quiz not found' };
+    if (!quiz) return { error: t('Quiz not found') };
     if (!voter?.key || !Number.isInteger(questionIndex) || !Number.isInteger(option)) {
-        return { error: 'Invalid request' };
+        return { error: t('Invalid request') };
     }
     // The creator knows the answers
-    if (isCreator(quiz, voter.key)) return { error: 'Invalid request' };
+    if (isCreator(quiz, voter.key)) return { error: t('Invalid request') };
     const question = quiz.questions[questionIndex];
     if (quiz.status !== 'running' || !question || question.state !== 'open') {
-        return { error: 'This question is no longer accepting answers' };
+        return { error: t('This question is no longer accepting answers') };
     }
-    if (option < -1 || option >= question.options.length) return { error: 'Invalid request' };
+    if (option < -1 || option >= question.options.length) return { error: t('Invalid request') };
     if (option === -1) {
         question.answers.delete(voter.key);
     } else {

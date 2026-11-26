@@ -25,12 +25,12 @@ class HtmlInjector {
         const ogUrl = this.config?.og?.url || 'https://p2p.mirotalk.com';
         const ogDescription =
             this.config?.og?.description ||
-            'MiroTalk P2P is an open-source self-hosted WebRTC video calling and meeting platform. Create fast peer-to-peer video calls with screen sharing, chat, whiteboard and collaboration directly in the browser.';
+            'MiroTalk P2P 是一个开源的 WebRTC 视频通话与会议平台，支持自托管部署。可直接在浏览器中进行快速的点对点视频通话，并提供屏幕共享、聊天、白板与协作功能。';
         const ogImage = this.config?.og?.image || 'https://p2p.mirotalk.com/images/preview.png';
         return {
             OG_TYPE: this.config?.og?.type || 'website',
             OG_SITE_NAME: this.config?.og?.siteName || 'MiroTalk',
-            OG_TITLE: this.config?.og?.title || 'MiroTalk P2P - Open Source WebRTC Video Calls & Meetings',
+            OG_TITLE: this.config?.og?.title || 'MiroTalk P2P - 开源 WebRTC 视频通话与会议',
             OG_DESCRIPTION: ogDescription,
             OG_IMAGE: ogImage,
             OG_URL: ogUrl,
@@ -113,7 +113,7 @@ class HtmlInjector {
         if (!this.cache[filePath]) {
             log.error(`File not cached: ${filePath}`);
             if (!res.headersSent) {
-                return res.status(500).send('Server Error');
+                return res.status(500).send('服务器错误');
             }
             return;
         }

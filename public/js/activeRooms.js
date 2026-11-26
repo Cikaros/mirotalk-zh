@@ -66,14 +66,14 @@ function updateStats(rooms) {
     const totalPeers = rooms.reduce((sum, r) => sum + r.peers, 0);
     statRooms.textContent = rooms.length;
     statPeers.textContent = totalPeers;
-    roomCountBadge.textContent = rooms.length === 1 ? '1 room' : `${rooms.length} rooms`;
+    roomCountBadge.textContent = rooms.length === 1 ? '1 个房间' : `${rooms.length} 个房间`;
 }
 
 async function fetchRooms() {
-    setRoomsContent('<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading rooms...</div>');
+    setRoomsContent('<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i>正在加载房间…</div>');
     try {
         const res = await axios.get('/api/v1/activeRooms');
-        if (res.status !== 200) throw new Error('Failed to fetch active rooms');
+        if (res.status !== 200) throw new Error('获取活跃房间失败');
         allRooms = getRoomsData(res);
         updateStats(allRooms);
         renderRooms(allRooms);
@@ -86,7 +86,7 @@ async function fetchRooms() {
 
 function renderRooms(rooms) {
     if (!rooms.length) {
-        setRoomsContent('<div class="empty"><i class="fa-solid fa-door-closed"></i>No active rooms found.</div>');
+        setRoomsContent('<div class="empty"><i class="fa-solid fa-door-closed"></i>暂无活跃房间。</div>');
         return;
     }
     setRoomsContent(
@@ -111,10 +111,10 @@ function renderRooms(rooms) {
                 <div class="room-card-footer">
                     <div class="peer-status">
                         <span class="dot"></span>
-                        ${peers} ${peers === 1 ? 'peer' : 'peers'} connected
+                        ${peers} 位参会者已连接
                     </div>
                     <a href="${join}" class="join-btn" target="_blank" rel="noopener noreferrer">
-                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Join
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> 加入
                     </a>
                 </div>
             </div>

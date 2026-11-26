@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
     <head>
-        <title>Offline</title>
+        <title>离线</title>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#0d0e12" />
@@ -63,9 +63,9 @@
     <body>
         <main>
             <img src="/images/pwa/icon-192.png" alt="" />
-            <h1>You're offline</h1>
-            <p>Check your internet connection. The meeting will be available again as soon as you're back online.</p>
-            <button id="retry" type="button">Try again</button>
+            <h1>当前处于离线状态</h1>
+            <p>请检查网络连接。恢复联网后，会议将自动重新可用。</p>
+            <button id="retry" type="button">重试</button>
         </main>
         <script>
             document.getElementById('retry').addEventListener('click', () => location.reload());

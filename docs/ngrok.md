@@ -1,10 +1,10 @@
 # MiroTalk P2P - Ngrok
 
-### What is the purpose and functionality of Ngrok?
+### Ngrok 的用途与功能是什么？
 
 [https://docs.mirotalk.com/ngrok/ngrok/](https://docs.mirotalk.com/ngrok/ngrok/)
 
-### How to exposing MiroTalk P2P with Ngrok?
+### 如何通过 Ngrok 对外暴露 MiroTalk P2P？
 
 [https://docs.mirotalk.com/mirotalk-p2p/ngrok/](https://docs.mirotalk.com/mirotalk-p2p/ngrok/)
 

@@ -2,6 +2,7 @@
 
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const config = require('../config');
+const { isChinese } = require('../lib/uiText');
 
 /**
  * Rate limiters.
@@ -15,6 +16,11 @@ const getClientIP = (req) => ipKeyGenerator(req.ip || req.socket?.remoteAddress)
 
 const plural = (minutes) => `${minutes} minute${minutes == 1 ? '' : 's'}`;
 
+const loginLimitMessage = () =>
+    isChinese()
+        ? `登录尝试次数过多，请在 ${minBlockTime} 分钟后重试。`
+        : `Too many login attempts. Please try again after ${plural(minBlockTime)}.`;
+
 // Login attempts limit
 const maxAttempts = config.host.maxLoginAttempts;
 const minBlockTime = config.host.minLoginBlockTime; // in minutes
@@ -22,7 +28,7 @@ const loginLimiter = rateLimit({
     windowMs: minBlockTime * 60 * 1000, // 15 minutes default
     max: maxAttempts,
     message: {
-        message: `Too many login attempts. Please try again after ${plural(minBlockTime)}.`,
+        message: loginLimitMessage(),
     },
     keyGenerator: getClientIP,
 });
@@ -35,7 +41,9 @@ const createRoomTokenLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
     message: {
-        message: `Too many room token requests. Please try again after ${plural(createRoomTokenWindowMinutes)}.`,
+        message: isChinese()
+            ? `房间令牌请求过于频繁，请在 ${createRoomTokenWindowMinutes} 分钟后重试。`
+            : `Too many room token requests. Please try again after ${plural(createRoomTokenWindowMinutes)}.`,
     },
     keyGenerator: getClientIP,
 });

@@ -1,5 +1,7 @@
 'use strict';
 
+const { t } = require('./lib/uiText');
+
 /**
  * Server-authoritative room polls.
  *
@@ -85,13 +87,13 @@ function list(roomId) {
  * @returns {{ poll?: object, error?: string }}
  */
 function create(roomId, data, creator) {
-    if (!roomId || !creator?.key) return { error: 'Invalid request' };
-    if (!data || typeof data !== 'object') return { error: 'Invalid request' };
+    if (!roomId || !creator?.key) return { error: t('Invalid request') };
+    if (!data || typeof data !== 'object') return { error: t('Invalid request') };
 
     const question = cleanText(data.question, LIMITS.MAX_QUESTION_LENGTH);
-    if (!question) return { error: 'The question is required' };
+    if (!question) return { error: t('The question is required') };
 
-    if (!Array.isArray(data.options)) return { error: 'Invalid request' };
+    if (!Array.isArray(data.options)) return { error: t('Invalid request') };
     const options = [];
     const seen = new Set();
     // Bound the work done on untrusted input before validating
@@ -102,11 +104,11 @@ function create(roomId, data, creator) {
         seen.add(key);
         options.push(text);
     }
-    if (options.length < LIMITS.MIN_OPTIONS) return { error: 'At least 2 different options are required' };
-    if (options.length > LIMITS.MAX_OPTIONS) return { error: 'Too many options' };
+    if (options.length < LIMITS.MIN_OPTIONS) return { error: t('At least 2 different options are required') };
+    if (options.length > LIMITS.MAX_OPTIONS) return { error: t('Too many options') };
 
     const room = getRoom(roomId, true);
-    if (room.size >= LIMITS.MAX_POLLS_PER_ROOM) return { error: 'The maximum number of polls has been reached' };
+    if (room.size >= LIMITS.MAX_POLLS_PER_ROOM) return { error: t('The maximum number of polls has been reached') };
 
     const poll = {
         id: crypto.randomUUID(),
@@ -133,10 +135,10 @@ function create(roomId, data, creator) {
  */
 function vote(roomId, pollId, voter, option) {
     const poll = get(roomId, pollId);
-    if (!poll) return { error: 'Poll not found' };
-    if (!poll.open) return { error: 'The poll is closed' };
+    if (!poll) return { error: t('Poll not found') };
+    if (!poll.open) return { error: t('The poll is closed') };
     if (!voter?.key || !Number.isInteger(option) || option < -1 || option >= poll.options.length) {
-        return { error: 'Invalid request' };
+        return { error: t('Invalid request') };
     }
     if (option === -1) {
         poll.votes.delete(voter.key);

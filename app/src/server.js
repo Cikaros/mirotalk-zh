@@ -1,3 +1,4 @@
+const { t } = require('./lib/uiText');
 /*
 http://patorjk.com/software/taag/#p=display&f=ANSI%20Regular&t=Server
 
@@ -686,7 +687,7 @@ app.use((req, res, next) => {
         next();
     } else {
         log.info('Forbidden: Access denied from this IP address', { clientIP: clientIP });
-        res.status(403).json({ error: 'Forbidden', message: 'Access denied from this IP address.' });
+        res.status(403).json({ error: t('Forbidden'), message: t('Access denied from this IP address.') });
     }
 });
 
@@ -781,7 +782,7 @@ app.use((err, req, res, next) => {
             body: req.body,
             error: err.message,
         });
-        return res.status(400).send({ status: 400, message: 'Invalid JSON' }); // Bad request
+        return res.status(400).send({ status: 400, message: t('Invalid JSON') }); // Bad request
     }
     if (req.path.substr(-1) === '/' && req.path.length > 1) {
         let query = req.url.slice(req.path.length);
@@ -950,7 +951,7 @@ app.post('/isRoomActive', (req, res) => {
         if (roomActive) log.debug('isRoomActive', { roomId, roomActive });
         res.status(200).json({ message: roomActive });
     } else {
-        res.status(400).json({ message: 'Unauthorized' });
+        res.status(400).json({ message: t('Unauthorized') });
     }
 });
 
@@ -970,7 +971,7 @@ app.get('/createRoomToken', createRoomTokenLimiter, (req, res) => {
     const hostRequesterAuthenticated = isHostRequesterAuthenticated(req);
 
     if (!room || !Validate.isValidRoomName(room)) {
-        return res.status(400).json({ message: 'Invalid room' });
+        return res.status(400).json({ message: t('Invalid room') });
     }
 
     res.set('Cache-Control', 'no-store');
@@ -1002,7 +1003,7 @@ app.get('/oidcPresenterToken', (req, res) => {
     const { room } = checkXSS(req.query);
 
     if (!room || !Validate.isValidRoomName(room)) {
-        return res.status(400).json({ message: 'Invalid room' });
+        return res.status(400).json({ message: t('Invalid room') });
     }
 
     res.set('Cache-Control', 'no-store');
@@ -1069,19 +1070,19 @@ app.get('/join/', async (req, res) => {
 
         if (!room) {
             log.warn('/join/params room empty', room);
-            return res.status(401).json({ message: 'Direct Room Join: Missing mandatory room parameter!' });
+            return res.status(401).json({ message: t('Direct Room Join: Missing mandatory room parameter!') });
         }
 
         if (!Validate.isValidRoomName(room)) {
             return res.status(400).json({
-                message: 'Invalid Room name!\nPath traversal pattern detected!',
+                message: t('Invalid Room name!\nPath traversal pattern detected!'),
             });
         }
 
         const allowRoomAccess = isAllowedRoomAccess('/join/params', req, hostCfg, peers, room);
 
         if (!allowRoomAccess && !token) {
-            return res.status(401).json({ message: 'Direct Room Join Unauthorized' });
+            return res.status(401).json({ message: t('Direct Room Join Unauthorized') });
         }
 
         let peerUsername,
@@ -1096,7 +1097,7 @@ app.get('/join/', async (req, res) => {
 
                 // Not valid token
                 if (!validToken) {
-                    return res.status(401).json({ message: 'Invalid Token' });
+                    return res.status(401).json({ message: t('Invalid Token') });
                 }
 
                 const { username, password, presenter } = checkXSS(decodeToken(token));
@@ -1111,7 +1112,7 @@ app.get('/join/', async (req, res) => {
                 // HOST_USERS allowed_rooms: this login can't be used for this room
                 if (hostUser && !isRoomAllowedForUser(hostUser, room)) {
                     log.warn('Direct Room Join not allowed for this user', { username, room });
-                    return res.status(403).json({ message: 'Room not allowed for this user' });
+                    return res.status(403).json({ message: t('Room not allowed for this user') });
                 }
             } catch (err) {
                 // Invalid token
@@ -1214,12 +1215,12 @@ app.post('/login', loginLimiter, (req, res) => {
 
     if (!username || !password) {
         log.warn('Login failed: missing username or password', req.body);
-        return res.status(400).json({ message: 'Missing username or password' });
+        return res.status(400).json({ message: t('Missing username or password') });
     }
 
     if (!Validate.isValidPassword(password)) {
         log.warn('Login failed: invalid password length', { ip });
-        return res.status(400).json({ message: 'Invalid password' });
+        return res.status(400).json({ message: t('Invalid password') });
     }
 
     const hostUser = getAuthPeer(username, password);
@@ -1247,7 +1248,7 @@ app.post('/login', loginLimiter, (req, res) => {
         const token = encodeToken({ username: username, password: password, presenter: isPresenter });
         return res.status(200).json({ message: token, displayname, allowedRooms });
     } else {
-        return res.status(401).json({ message: 'unauthorized' });
+        return res.status(401).json({ message: t('unauthorized') });
     }
 });
 
@@ -1289,7 +1290,7 @@ app.get(`${apiBasePath}/stats`, (req, res) => {
     // Check if endpoint allowed
     if (api_disabled.includes('stats')) {
         return res.status(403).json({
-            error: 'This endpoint has been disabled. Please contact the administrator for further information.',
+            error: t('This endpoint has been disabled. Please contact the administrator for further information.'),
         });
     }
     // check if user was authorized for the api call
@@ -1300,7 +1301,7 @@ app.get(`${apiBasePath}/stats`, (req, res) => {
             header: req.headers,
             body: req.body,
         });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: t('Unauthorized!') });
     }
     // Get stats
     const { timestamp, totalRooms, totalPeers } = api.getStats(peers);
@@ -1325,7 +1326,7 @@ app.post(`${apiBasePath}/token`, (req, res) => {
     // Check if endpoint allowed
     if (api_disabled.includes('token')) {
         return res.status(403).json({
-            error: 'This endpoint has been disabled. Please contact the administrator for further information.',
+            error: t('This endpoint has been disabled. Please contact the administrator for further information.'),
         });
     }
     // check if user was authorized for the api call
@@ -1336,7 +1337,7 @@ app.post(`${apiBasePath}/token`, (req, res) => {
             header: req.headers,
             body: req.body,
         });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: t('Unauthorized!') });
     }
     // Get Token
     const token = api.getToken(req.body);
@@ -1354,7 +1355,7 @@ app.get(`${apiBasePath}/meetings`, (req, res) => {
     // Check if endpoint allowed
     if (api_disabled.includes('meetings')) {
         return res.status(403).json({
-            error: 'This endpoint has been disabled. Please contact the administrator for further information.',
+            error: t('This endpoint has been disabled. Please contact the administrator for further information.'),
         });
     }
     // check if user was authorized for the api call
@@ -1365,7 +1366,7 @@ app.get(`${apiBasePath}/meetings`, (req, res) => {
             header: req.headers,
             body: req.body,
         });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: t('Unauthorized!') });
     }
     // Get meetings
     const meetings = api.getMeetings(peers);
@@ -1383,7 +1384,7 @@ app.post(`${apiBasePath}/meeting`, (req, res) => {
     // Check if endpoint allowed
     if (api_disabled.includes('meeting')) {
         return res.status(403).json({
-            error: 'This endpoint has been disabled. Please contact the administrator for further information.',
+            error: t('This endpoint has been disabled. Please contact the administrator for further information.'),
         });
     }
     const { host, authorization } = req.headers;
@@ -1393,7 +1394,7 @@ app.post(`${apiBasePath}/meeting`, (req, res) => {
             header: req.headers,
             body: req.body,
         });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: t('Unauthorized!') });
     }
     const meetingURL = api.getMeetingURL();
     res.json({ meeting: meetingURL });
@@ -1409,7 +1410,7 @@ app.post(`${apiBasePath}/join`, (req, res) => {
     // Check if endpoint allowed
     if (api_disabled.includes('join')) {
         return res.status(403).json({
-            error: 'This endpoint has been disabled. Please contact the administrator for further information.',
+            error: t('This endpoint has been disabled. Please contact the administrator for further information.'),
         });
     }
     const { host, authorization } = req.headers;
@@ -1419,7 +1420,7 @@ app.post(`${apiBasePath}/join`, (req, res) => {
             header: req.headers,
             body: req.body,
         });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: t('Unauthorized!') });
     }
     const joinURL = api.getJoinURL(req.body);
     res.json({ join: joinURL });
@@ -1484,7 +1485,7 @@ app.get(`${apiBasePath}/activeRooms`, (req, res) => {
     // Check if endpoint allowed
     if (!hostCfg.showActiveRooms) {
         return res.status(403).json({
-            error: 'This endpoint has been disabled. Please contact the administrator for further information.',
+            error: t('This endpoint has been disabled. Please contact the administrator for further information.'),
         });
     }
     // Public endpoint gated only by config.ui.rooms.showActive: when enabled it
@@ -1520,7 +1521,7 @@ app.use((err, req, res, next) => {
             ip: getIP(req),
             error: err.message,
         });
-        return res.status(400).send({ status: 400, message: 'Invalid URL encoding' });
+        return res.status(400).send({ status: 400, message: t('Invalid URL encoding') });
     }
     // Handle other errors
     log.error('Unhandled error', {
@@ -1528,7 +1529,7 @@ app.use((err, req, res, next) => {
         error: err.message,
         stack: err.stack,
     });
-    res.status(500).send({ status: 500, message: 'Internal server error' });
+    res.status(500).send({ status: 500, message: t('Internal server error') });
 });
 
 /**
@@ -1726,8 +1727,8 @@ io.sockets.on('connect', async (socket) => {
             case 'getChatGPT':
                 // https://platform.openai.com/docs/introduction
                 // Security: only a joined peer of the room may use the ChatGPT proxy.
-                if (!isPeerInRoom(room_id, socket.id)) return cb({ message: 'Room not found' });
-                if (!configChatGPT.enabled) return cb({ message: 'ChatGPT seems disabled, try later!' });
+                if (!isPeerInRoom(room_id, socket.id)) return cb({ message: t('Room not found') });
+                if (!configChatGPT.enabled) return cb({ message: t('ChatGPT seems disabled, try later!') });
                 // https://platform.openai.com/docs/api-reference/completions/create
                 try {
                     const { time, prompt, context } = params;
@@ -3181,11 +3182,11 @@ io.sockets.on('connect', async (socket) => {
 
         // Security: only a joined peer of the room may use the transcription proxy.
         if (!isPeerInRoom(room_id, socket.id)) {
-            return cb({ error: 'Room not found' });
+            return cb({ error: t('Room not found') });
         }
 
         if (!configWhisper.enabled) {
-            return cb({ error: 'Whisper transcription is disabled. Please try again later!' });
+            return cb({ error: t('Whisper transcription is disabled. Please try again later!') });
         }
 
         try {
@@ -3267,17 +3268,17 @@ io.sockets.on('connect', async (socket) => {
 
         const { room_id, text, language } = payload && typeof payload === 'object' ? payload : {};
 
-        if (!isPeerInRoom(room_id, socket.id)) return cb({ error: 'Room not found' });
-        if (!chatTranslationClient) return cb({ error: 'Chat translation is disabled' });
+        if (!isPeerInRoom(room_id, socket.id)) return cb({ error: t('Room not found') });
+        if (!chatTranslationClient) return cb({ error: t('Chat translation is disabled') });
 
         const languageName = chatTranslationLib.resolveLanguage(language);
-        if (!languageName) return cb({ error: 'Unsupported language' });
+        if (!languageName) return cb({ error: t('Unsupported language') });
 
         const input = chatTranslationLib.cleanText(text, configChatTranslation.maxChars || 1000);
-        if (!input) return cb({ error: 'Nothing to translate' });
+        if (!input) return cb({ error: t('Nothing to translate') });
 
         if (!chatTranslationLimiter.allow(socket.id)) {
-            return cb({ error: 'Too many translation requests, please slow down' });
+            return cb({ error: t('Too many translation requests, please slow down') });
         }
 
         try {
@@ -3288,14 +3289,14 @@ io.sockets.on('connect', async (socket) => {
                 )
             );
             const translation = (completion.choices?.[0]?.message?.content || '').trim();
-            if (!translation) return cb({ error: 'Translation failed' });
+            if (!translation) return cb({ error: t('Translation failed') });
 
             // Never log message content, metadata only.
             log.debug('Chat translation', { room_id, language, chars: input.length });
             cb({ text: translation, language });
         } catch (error) {
             log.error('Chat translation error', { room_id, status: error?.status, message: error?.message });
-            cb({ error: 'Translation failed' });
+            cb({ error: t('Translation failed') });
         }
     });
 
@@ -5035,7 +5036,7 @@ async function gracefulShutdown(signal) {
         log.debug('Notifying clients about server shutdown...');
         io.emit('serverShutdown', {
             message:
-                'MiroTalk is updating. You may be briefly disconnected while the server restarts. Please reconnect in a moment.',
+                t('MiroTalk is updating. You may be briefly disconnected while the server restarts. Please reconnect in a moment.'),
         });
         await new Promise((resolve) => setTimeout(resolve, SHUTDOWN_NOTIFY_DELAY_MS));
 

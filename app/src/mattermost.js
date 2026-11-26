@@ -1,5 +1,7 @@
 'use strict';
 
+const { t } = require('./lib/uiText');
+
 const { Client4 } = require('@mattermost/client');
 const { v4: uuidV4 } = require('uuid');
 const TokenManager = require('./tokenManager');
@@ -157,7 +159,7 @@ class MattermostController {
                     });
                 } catch (error) {
                     log.error('Meeting creation failed', { error, user_id });
-                    return res.status(500).json({ error: 'Failed to create meeting' });
+                    return res.status(500).json({ error: t('Failed to create meeting') });
                 }
             }
 

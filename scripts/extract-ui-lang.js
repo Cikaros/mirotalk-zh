@@ -87,9 +87,9 @@ function isTranslatable(str) {
     if (/:\/\//.test(str)) return false; // any URL/scheme
     if (/^[A-Za-z]$/.test(str)) return false; // single letter (shortcut keys)
     if (/x{4,}/.test(str)) return false; // placeholder patterns
-    if (/^(?:©\s*\d{4}\s+)?MiroTalk\b/.test(str)) return false; // brand-managed titles / copyright
+    if (/^©\s*\d{4}\s+MiroTalk\b/.test(str)) return false; // copyright footer
     if (STOPLIST.has(str)) return false;
-    if (str.length > 220) return false;
+    if (str.length > 400) return false;
     return true;
 }
 

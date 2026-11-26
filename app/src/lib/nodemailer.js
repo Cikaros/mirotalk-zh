@@ -5,6 +5,7 @@ const Logs = require('../logs');
 const log = new Logs('NodeMailer');
 
 const config = require('../config');
+const { t, isChinese } = require('./uiText');
 
 // Email config
 const emailCfg = {
@@ -93,7 +94,7 @@ function sendEmail(subject, body) {
  */
 function getJoinRoomSubject(data) {
     const { room_id } = data;
-    return `MiroTalk P2P - New user Join to Room ${room_id}`;
+    return isChinese() ? `MiroTalk P2P - 新用户加入房间 ${room_id}` : `MiroTalk P2P - New user Join to Room ${room_id}`;
 }
 
 /**
@@ -115,7 +116,7 @@ function getJoinRoomBody(data) {
     const room_join = `${currentDomain}/join/`;
 
     return `
-        <h1>New user join</h1>
+        <h1>${t('New user join')}</h1>
         <style>
             table {
                 font-family: arial, sans-serif;
@@ -133,23 +134,23 @@ function getJoinRoomBody(data) {
         </style>
         <table>
             <tr>
-                <td>User</td>
+                <td>${t('User')}</td>
                 <td>${peer_name}</td>
             </tr>
             <tr>
-                <td>Os</td>
+                <td>${t('Os')}</td>
                 <td>${os}</td>
             </tr>
             <tr>
-                <td>Browser</td>
+                <td>${t('Browser')}</td>
                 <td>${browser}</td>
             </tr>
             <tr>
-                <td>Room</td>
+                <td>${t('Room')}</td>
                 <td>${room_join}${room_id}</td>
             </tr>
             <tr>
-                <td>Date, Time</td>
+                <td>${t('Date, Time')}</td>
                 <td>${currentDataTime}</td>
             </tr>
         </table>

@@ -12,8 +12,8 @@ const SERVICE_WORKER_PATH = path.join(__dirname, '../../public/sw.js');
 const DEFAULTS = {
     name: 'MiroTalk',
     description:
-        'Start your next video call with a single click. No download, plug-in, or login is required. Just get straight to talking, messaging, and sharing your screen.',
-    language: 'en',
+        '一键发起下一场视频通话，无需下载、插件或登录，直接开始交谈、发消息和共享屏幕。',
+    language: 'zh',
     themeColor: '#0d0e12',
     backgroundColor: '#0d0e12',
     icon192: '/images/pwa/icon-192.png',
@@ -94,8 +94,8 @@ function buildWebManifest(brand = {}) {
         ],
         shortcuts: [
             {
-                name: 'New call',
-                short_name: 'New call',
+                name: '新建通话',
+                short_name: '新建通话',
                 url: '/newcall',
                 icons: [icon(icon192, '192x192', 'any')],
             },

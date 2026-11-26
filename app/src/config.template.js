@@ -480,62 +480,62 @@ module.exports = {
     brand: {
         htmlInjection: getEnvBoolean(process.env.BRAND_HTML_INJECTION, true),
         app: {
-            language: process.env.UI_LANGUAGE || 'en', // https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes
-            translationMode: process.env.UI_TRANSLATION_MODE || 'google', // In-room UI: auto (native file else Google) | native (human files only, no Google) | google (default, always Google)
+            language: process.env.UI_LANGUAGE || 'zh', // https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes
+            translationMode: process.env.UI_TRANSLATION_MODE || 'native', // UI: auto (native file else Google) | native (human files only, no Google, default) | google (always Google)
             name: process.env.APP_NAME || 'MiroTalk',
             title:
                 process.env.APP_TITLE ||
-                '<h1>MiroTalk</h1>Free browser based Real-time video calls.<br />Simple, Secure, Fast.',
+                '<h1>MiroTalk</h1>免费的浏览器实时视频通话。<br />简单、安全、快速。',
             description:
                 process.env.APP_DESCRIPTION ||
-                'Start your next video call with a single click. No download, plug-in, or login is required. Just get straight to talking, messaging, and sharing your screen.',
-            joinDescription: process.env.JOIN_DESCRIPTION || 'Pick a room name.<br />How about this one?',
-            joinButtonLabel: process.env.JOIN_BUTTON_LABEL || 'JOIN ROOM',
-            customizeRoomButtonLabel: process.env.CUSTOMIZE_BUTTON_LABEL || 'CUSTOMIZE ROOM',
-            joinLastLabel: process.env.JOIN_LAST_LABEL || 'Your recent room:',
+                '一键发起下一场视频通话，无需下载、插件或登录，直接开始交谈、发消息和共享屏幕。',
+            joinDescription: process.env.JOIN_DESCRIPTION || '取个房间名。<br />这个怎么样？',
+            joinButtonLabel: process.env.JOIN_BUTTON_LABEL || '加入房间',
+            customizeRoomButtonLabel: process.env.CUSTOMIZE_BUTTON_LABEL || '自定义房间',
+            joinLastLabel: process.env.JOIN_LAST_LABEL || '最近使用的房间：',
         },
         og: {
             type: process.env.OG_TYPE || 'website',
             siteName: process.env.OG_SITE_NAME || 'MiroTalk',
-            title: process.env.OG_TITLE || 'MiroTalk P2P - Open Source WebRTC Video Calls & Meetings',
+            title: process.env.OG_TITLE || 'MiroTalk P2P - 开源 WebRTC 视频通话与会议',
             description:
                 process.env.OG_DESCRIPTION ||
-                'MiroTalk P2P is an open-source self-hosted WebRTC video calling and meeting platform. Create fast peer-to-peer video calls with screen sharing, chat, whiteboard and collaboration directly in the browser.',
+                'MiroTalk P2P 是一个开源的 WebRTC 视频通话与会议平台，支持自托管部署。可直接在浏览器中进行快速的点对点视频通话，并提供屏幕共享、聊天、白板与协作功能。',
             image: process.env.OG_IMAGE_URL || 'https://p2p.mirotalk.com/images/preview.png',
             url: process.env.OG_URL || 'https://p2p.mirotalk.com',
         },
         site: {
             shortcutIcon: process.env.SITE_ICON_PATH || '../images/logo.svg',
             appleTouchIcon: process.env.APPLE_TOUCH_ICON_PATH || '../images/pwa/apple-touch-icon.png',
-            landingTitle: process.env.SITE_TITLE || 'MiroTalk P2P - Open Source WebRTC Video Calls & Meetings',
-            newCallTitle: process.env.NEW_CALL_TITLE || 'MiroTalk a Free Secure Video Calls, Chat & Screen Sharing.',
-            newCallRoomTitle: process.env.NEW_ROOM_TITLE || 'Pick name. <br />Share URL. <br />Start conference.',
+            landingTitle: process.env.SITE_TITLE || 'MiroTalk P2P - 开源 WebRTC 视频通话与会议',
+            newCallTitle: process.env.NEW_CALL_TITLE || 'MiroTalk：免费安全的视频通话、聊天与屏幕共享',
+            newCallRoomTitle: process.env.NEW_ROOM_TITLE || '取个房间名。<br />分享链接。<br />开始会议。',
             newCallRoomDescription:
                 process.env.NEW_ROOM_DESC ||
-                "Each room has its disposable URL. Just pick a room name and share your custom URL. It's that easy.",
-            loginTitle: process.env.LOGIN_TITLE || 'MiroTalk - Host Protected login required.',
-            loginHeading: process.env.LOGIN_HEADING || 'Welcome back',
-            loginDescription: process.env.LOGIN_DESCRIPTION || 'Enter your credentials to continue.',
-            loginButtonLabel: process.env.LOGIN_BUTTON_LABEL || 'Login',
-            joinRoomTitle: process.env.JOIN_ROOM_TITLE || 'Pick name.<br />Share URL.<br />Start conference.',
-            joinRoomButtonLabel: process.env.JOIN_ROOM_BUTTON_LABEL || 'JOIN ROOM',
-            clientTitle: process.env.CLIENT_TITLE || 'MiroTalk WebRTC Video call, Chat Room & Screen Sharing.',
-            privacyPolicyTitle: process.env.PRIVACY_POLICY_TITLE || 'MiroTalk - privacy and policy.',
-            stunTurnTitle: process.env.STUN_TURN_TITLE || 'Test Stun/Turn Servers.',
-            notFoundTitle: process.env.NOT_FOUND_TITLE || 'MiroTalk - 404 Page not found.',
-            waitingRoomTitle: process.env.WHO_ARE_YOU_TITLE || 'MiroTalk - Waiting for host to start the meeting',
-            waitingRoomHeading: process.env.WHO_ARE_YOU_WAITING_ROOM_HEADING || 'Waiting for host...',
+                '每个房间都有专属的一次性链接。只需取个房间名并分享自定义链接，就这么简单。',
+            loginTitle: process.env.LOGIN_TITLE || 'MiroTalk - 主持人保护，需要登录',
+            loginHeading: process.env.LOGIN_HEADING || '欢迎回来',
+            loginDescription: process.env.LOGIN_DESCRIPTION || '请输入您的登录凭据以继续。',
+            loginButtonLabel: process.env.LOGIN_BUTTON_LABEL || '登录',
+            joinRoomTitle: process.env.JOIN_ROOM_TITLE || '取个房间名。<br />分享链接。<br />开始会议。',
+            joinRoomButtonLabel: process.env.JOIN_ROOM_BUTTON_LABEL || '加入房间',
+            clientTitle: process.env.CLIENT_TITLE || 'MiroTalk WebRTC 视频通话、聊天室与屏幕共享',
+            privacyPolicyTitle: process.env.PRIVACY_POLICY_TITLE || 'MiroTalk - 隐私政策',
+            stunTurnTitle: process.env.STUN_TURN_TITLE || '测试 STUN/TURN 服务器。',
+            notFoundTitle: process.env.NOT_FOUND_TITLE || 'MiroTalk - 404 页面未找到',
+            waitingRoomTitle: process.env.WHO_ARE_YOU_TITLE || 'MiroTalk - 等待主持人开始会议',
+            waitingRoomHeading: process.env.WHO_ARE_YOU_WAITING_ROOM_HEADING || '正在等待主持人…',
             waitingRoomDescription:
                 process.env.WHO_ARE_YOU_WAITING_ROOM_DESCRIPTION ||
-                "The meeting hasn't started yet.<br />You'll join automatically when the host opens the room.",
-            waitingRoomStatus: process.env.WHO_ARE_YOU_WAITING_ROOM_STATUS || 'Checking room status...',
-            waitingRoomReady: process.env.WHO_ARE_YOU_WAITING_ROOM_READY || 'Room is ready! Joining...',
+                '会议尚未开始。<br />主持人开启房间后，您将自动加入。',
+            waitingRoomStatus: process.env.WHO_ARE_YOU_WAITING_ROOM_STATUS || '正在检查房间状态…',
+            waitingRoomReady: process.env.WHO_ARE_YOU_WAITING_ROOM_READY || '房间已就绪！正在加入…',
             waitingRoomWaiting:
-                process.env.WHO_ARE_YOU_WAITING_ROOM_WAITING || 'Waiting for host to start the meeting...',
-            waitingRoomHostLink: process.env.WHO_ARE_YOU_WAITING_ROOM_HOST_LINK || 'Are you the host?',
-            waitingRoomLoginLink: process.env.WHO_ARE_YOU_WAITING_ROOM_LOGIN_LINK || 'Login here',
-            waitingRoomElapsedJust: process.env.WHO_ARE_YOU_WAITING_ROOM_ELAPSED_JUST || 'Just started waiting',
-            waitingRoomElapsedMinutes: process.env.WHO_ARE_YOU_WAITING_ROOM_ELAPSED_MINUTES || 'Waiting for {minutes}',
+                process.env.WHO_ARE_YOU_WAITING_ROOM_WAITING || '正在等待主持人开始会议…',
+            waitingRoomHostLink: process.env.WHO_ARE_YOU_WAITING_ROOM_HOST_LINK || '您是主持人吗？',
+            waitingRoomLoginLink: process.env.WHO_ARE_YOU_WAITING_ROOM_LOGIN_LINK || '在此登录',
+            waitingRoomElapsedJust: process.env.WHO_ARE_YOU_WAITING_ROOM_ELAPSED_JUST || '刚刚开始等待',
+            waitingRoomElapsedMinutes: process.env.WHO_ARE_YOU_WAITING_ROOM_ELAPSED_MINUTES || '已等待 {minutes}',
             waitingRoomSongUrl: process.env.WHO_ARE_YOU_WAITING_ROOM_SONG_URL || '../sounds/waiting-music.mp3',
         },
         // Installable app (PWA): web app manifest (/manifest.webmanifest) + small service worker (/sw.js),
@@ -572,7 +572,7 @@ module.exports = {
             html: `
                 <div class="about-content">
                     <p class="about-description">
-                        Secure peer-to-peer video meetings directly in your browser.
+                        直接在浏览器中安全地进行点对点视频会议。
                     </p>
                     <a
                         class="about-primary-action"
@@ -582,11 +582,11 @@ module.exports = {
                         rel="noopener noreferrer"
                     >
                         <i class="fas fa-info-circle" aria-hidden="true"></i>
-                        <span>${process.env.SUPPORT_TEXT || 'About'}</span>
+                        <span>${process.env.SUPPORT_TEXT || '关于'}</span>
                     </a>
                     <dl class="about-details">
                         <div>
-                            <dt>${process.env.AUTHOR_LABEL || 'Author'}</dt>
+                            <dt>${process.env.AUTHOR_LABEL || '作者'}</dt>
                             <dd>
                                 <a
                                     id="linkedin-button"
@@ -598,18 +598,18 @@ module.exports = {
                             </dd>
                         </div>
                         <div>
-                            <dt>${process.env.EMAIL_LABEL || 'Email'}</dt>
+                            <dt>${process.env.EMAIL_LABEL || '邮箱'}</dt>
                             <dd>
                                 <a
                                     id="email-button"
                                     data-umami-event="Email button"
-                                    href="mailto:${process.env.CONTACT_EMAIL || 'miroslav.pejic.85@gmail.com'}?subject=${process.env.EMAIL_SUBJECT || 'MiroTalk P2P info'}"
+                                    href="mailto:${process.env.CONTACT_EMAIL || 'miroslav.pejic.85@gmail.com'}?subject=${process.env.EMAIL_SUBJECT || 'MiroTalk P2P 咨询'}"
                                 >${process.env.CONTACT_EMAIL || 'miroslav.pejic.85@gmail.com'}</a>
                             </dd>
                         </div>
                     </dl>
                     <footer class="about-footer">
-                        &copy; ${new Date().getFullYear()} ${process.env.COPYRIGHT_TEXT || 'MiroTalk P2P. All rights reserved.'}
+                        &copy; ${new Date().getFullYear()} ${process.env.COPYRIGHT_TEXT || 'MiroTalk P2P。保留所有权利。'}
                     </footer>
                 </div>
             `,
@@ -657,12 +657,12 @@ module.exports = {
                 checkOnlineStatus: getEnvBoolean(process.env.WIDGET_SUPPORT_CHECK_ONLINE_STATUS),
                 isOnline: getEnvBoolean(process.env.WIDGET_SUPPORT_IS_ONLINE, true),
                 customMessages: {
-                    heading: process.env.WIDGET_SUPPORT_HEADING || 'Need Help?',
-                    subheading: process.env.WIDGET_SUPPORT_SUBHEADING || 'Get instant support from our expert team!',
-                    connectText: process.env.WIDGET_SUPPORT_CONNECT_TEXT || 'connect in < 5 seconds',
-                    onlineText: process.env.WIDGET_SUPPORT_ONLINE_TEXT || 'We are online',
-                    offlineText: process.env.WIDGET_SUPPORT_OFFLINE_TEXT || 'We are offline',
-                    poweredBy: process.env.WIDGET_SUPPORT_POWERED_BY || 'Powered by MiroTalk',
+                    heading: process.env.WIDGET_SUPPORT_HEADING || '需要帮助？',
+                    subheading: process.env.WIDGET_SUPPORT_SUBHEADING || '立即获得我们专家团队的支持！',
+                    connectText: process.env.WIDGET_SUPPORT_CONNECT_TEXT || '5 秒内接通',
+                    onlineText: process.env.WIDGET_SUPPORT_ONLINE_TEXT || '我们在线',
+                    offlineText: process.env.WIDGET_SUPPORT_OFFLINE_TEXT || '我们不在线',
+                    poweredBy: process.env.WIDGET_SUPPORT_POWERED_BY || '由 MiroTalk 提供支持',
                 },
             },
         },

@@ -1,10 +1,10 @@
-# Install Coturn STUN/TURN server
+# 安装 Coturn STUN/TURN 服务器
 
-### What are STUN and TURN in the context of network communication?
+### 网络通信中的 STUN 与 TURN 是什么？
 
 [https://docs.mirotalk.com/coturn/stun-turn/](https://docs.mirotalk.com/coturn/stun-turn/)
 
-### How can I set up and configure my own STUN and TURN servers?
+### 如何搭建并配置自己的 STUN 与 TURN 服务器？
 
 [https://docs.mirotalk.com/coturn/installation/](https://docs.mirotalk.com/coturn/installation/)
 

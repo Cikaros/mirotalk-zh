@@ -62,46 +62,44 @@ const appSwitcher = document.getElementById('appSwitcher');
 
 let brand = {
     app: {
-        language: 'en',
-        translationMode: 'google',
+        language: 'zh',
+        translationMode: 'native',
         name: 'MiroTalk',
-        title: 'MiroTalk<br />Free browser based Real-time video calls.<br />Simple, Secure, Fast.',
+        title: 'MiroTalk<br />免费的浏览器实时视频通话。<br />简单、安全、快速。',
         description:
-            'Start your next video call with a single click. No download, plug-in, or login is required. Just get straight to talking, messaging, and sharing your screen.',
-        joinDescription: 'Pick a room name.<br />How about this one?',
-        joinButtonLabel: 'JOIN ROOM',
-        customizeRoomButtonLabel: 'CUSTOMIZE ROOM',
-        joinLastLabel: 'Your recent room:',
+            '一键发起下一场视频通话，无需下载、插件或登录，直接开始交谈、发消息和共享屏幕。',
+        joinDescription: '取个房间名。<br />这个怎么样？',
+        joinButtonLabel: '加入房间',
+        customizeRoomButtonLabel: '自定义房间',
+        joinLastLabel: '最近使用的房间：',
     },
     site: {
         shortcutIcon: '../images/logo.svg',
         appleTouchIcon: '../images/pwa/apple-touch-icon.png',
-        landingTitle: 'MiroTalk P2P - Open Source WebRTC Video Calls & Meetings',
-        newCallTitle: 'MiroTalk a Free Secure Video Calls, Chat & Screen Sharing.',
-        newCallRoomTitle: 'Pick name. <br />Share URL. <br />Start conference.',
-        newCallRoomDescription:
-            "Each room has its disposable URL. Just pick a room name and share your custom URL. It's that easy.",
-        loginTitle: 'MiroTalk - Host Protected login required.',
-        loginHeading: 'Welcome back',
-        loginDescription: 'Enter your credentials to continue.',
-        loginButtonLabel: 'Login',
-        joinRoomTitle: 'Pick name.<br />Share URL.<br />Start conference.',
-        joinRoomButtonLabel: 'JOIN ROOM',
-        clientTitle: 'MiroTalk WebRTC Video call, Chat Room & Screen Sharing.',
-        privacyPolicyTitle: 'MiroTalk - privacy and policy.',
-        stunTurnTitle: 'Test Stun/Turn Servers.',
-        notFoundTitle: 'MiroTalk - 404 Page not found.',
-        waitingRoomTitle: 'MiroTalk - Waiting for host to start the meeting',
-        waitingRoomHeading: 'Waiting for host...',
-        waitingRoomDescription:
-            "The meeting hasn't started yet.<br />You'll join automatically when the host opens the room.",
-        waitingRoomStatus: 'Checking room status...',
-        waitingRoomReady: 'Room is ready! Joining...',
-        waitingRoomWaiting: 'Waiting for host to start the meeting...',
-        waitingRoomHostLink: 'Are you the host?',
-        waitingRoomLoginLink: 'Login here',
-        waitingRoomElapsedJust: 'Just started waiting',
-        waitingRoomElapsedMinutes: 'Waiting for {minutes}',
+        landingTitle: 'MiroTalk P2P - 开源 WebRTC 视频通话与会议',
+        newCallTitle: 'MiroTalk：免费安全的视频通话、聊天与屏幕共享',
+        newCallRoomTitle: '取个房间名。<br />分享链接。<br />开始会议。',
+        newCallRoomDescription: '每个房间都有专属的一次性链接。只需取个房间名并分享自定义链接，就这么简单。',
+        loginTitle: 'MiroTalk - 主持人保护，需要登录',
+        loginHeading: '欢迎回来',
+        loginDescription: '请输入您的登录凭据以继续。',
+        loginButtonLabel: '登录',
+        joinRoomTitle: '取个房间名。<br />分享链接。<br />开始会议。',
+        joinRoomButtonLabel: '加入房间',
+        clientTitle: 'MiroTalk WebRTC 视频通话、聊天室与屏幕共享',
+        privacyPolicyTitle: 'MiroTalk - 隐私政策',
+        stunTurnTitle: '测试 STUN/TURN 服务器。',
+        notFoundTitle: 'MiroTalk - 404 页面未找到',
+        waitingRoomTitle: 'MiroTalk - 等待主持人开始会议',
+        waitingRoomHeading: '正在等待主持人…',
+        waitingRoomDescription: '会议尚未开始。<br />主持人开启房间后，您将自动加入。',
+        waitingRoomStatus: '正在检查房间状态…',
+        waitingRoomReady: '房间已就绪！正在加入…',
+        waitingRoomWaiting: '正在等待主持人开始会议…',
+        waitingRoomHostLink: '您是主持人吗？',
+        waitingRoomLoginLink: '在此登录',
+        waitingRoomElapsedJust: '刚刚开始等待',
+        waitingRoomElapsedMinutes: '已等待 {minutes}',
         waitingRoomSongUrl: '',
     },
     html: {
@@ -128,25 +126,25 @@ let brand = {
                 id="support-button" 
                 data-umami-event="Support button" 
                 onclick="window.open('https://codecanyon.net/user/miroslavpejic85')">
-                <i class="fas fa-heart" ></i>&nbsp;Support
+                <i class="fas fa-heart" ></i>&nbsp;支持
             </button>
             <br /><br /><br />
-            Author:<a 
+            作者：<a 
                 id="linkedin-button" 
                 data-umami-event="Linkedin button" 
                 href="https://www.linkedin.com/in/miroslav-pejic-976a07101/" target="_blank"> 
                 Miroslav Pejic
             </a>
             <br /><br />
-            Email:<a 
+            邮箱：<a 
                 id="email-button" 
                 data-umami-event="Email button" 
-                href="mailto:miroslav.pejic.85@gmail.com?subject=MiroTalk P2P info"> 
+                href="mailto:miroslav.pejic.85@gmail.com?subject=MiroTalk P2P 咨询"> 
                 miroslav.pejic.85@gmail.com
             </a>
             <br /><br />
             <hr />
-            <span>&copy; 2025 MiroTalk P2P, all rights reserved</span>
+            <span>&copy; 2025 MiroTalk P2P，保留所有权利</span>
             <hr />
         `,
     },
@@ -177,12 +175,12 @@ let brand = {
             checkOnlineStatus: false,
             isOnline: true,
             customMessages: {
-                heading: 'Need Help?',
-                subheading: 'Get instant support from our expert team!',
-                connectText: 'connect in < 5 seconds',
-                onlineText: 'We are online',
-                offlineText: 'We are offline',
-                poweredBy: 'Powered by MiroTalk',
+                heading: '需要帮助？',
+                subheading: '立即获得我们专家团队的支持！',
+                connectText: '5 秒内接通',
+                onlineText: '我们在线',
+                offlineText: '我们不在线',
+                poweredBy: '由 MiroTalk 提供支持',
             },
         },
     },

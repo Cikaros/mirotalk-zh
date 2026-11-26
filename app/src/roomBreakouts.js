@@ -1,5 +1,7 @@
 'use strict';
 
+const { t } = require('./lib/uiText');
+
 /**
  * Server-authoritative breakout rooms.
  *
@@ -43,17 +45,17 @@ function createRoomId(mainRoom, index) {
  */
 function create(mainRoom, data, now = Date.now()) {
     if (!mainRoom || typeof mainRoom !== 'string' || !data || typeof data !== 'object') {
-        return { error: 'Invalid request' };
+        return { error: t('Invalid request') };
     }
-    if (breakoutRooms.has(mainRoom)) return { error: 'Breakout rooms cannot be nested' };
-    if (sessions.has(mainRoom)) return { error: 'Breakout rooms are already open' };
-    if (!Array.isArray(data.rooms)) return { error: 'Invalid request' };
-    if (data.rooms.length < LIMITS.MIN_ROOMS) return { error: 'At least 1 room is required' };
-    if (data.rooms.length > LIMITS.MAX_ROOMS) return { error: 'Too many rooms' };
+    if (breakoutRooms.has(mainRoom)) return { error: t('Breakout rooms cannot be nested') };
+    if (sessions.has(mainRoom)) return { error: t('Breakout rooms are already open') };
+    if (!Array.isArray(data.rooms)) return { error: t('Invalid request') };
+    if (data.rooms.length < LIMITS.MIN_ROOMS) return { error: t('At least 1 room is required') };
+    if (data.rooms.length > LIMITS.MAX_ROOMS) return { error: t('Too many rooms') };
 
     const duration = data.duration === undefined ? 0 : Number(data.duration);
     if (!Number.isInteger(duration) || duration < 0 || duration > LIMITS.MAX_DURATION_MINUTES) {
-        return { error: 'Invalid duration' };
+        return { error: t('Invalid duration') };
     }
 
     const rooms = data.rooms.map((raw, index) => ({
@@ -244,7 +246,7 @@ function isTicketValid({ main, sid, room, jti } = {}, now = Date.now()) {
  */
 function requestHelp(roomId, peerName, now = Date.now()) {
     const session = getByRoom(roomId);
-    if (!session || !isBreakoutRoom(roomId)) return { error: 'Not allowed' };
+    if (!session || !isBreakoutRoom(roomId)) return { error: t('Not allowed') };
     if (session.help.has(roomId)) return { request: session.help.get(roomId), pending: true };
     const request = { peer_name: peerName, at: now };
     session.help.set(roomId, request);
