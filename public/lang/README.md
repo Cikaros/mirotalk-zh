@@ -1,89 +1,101 @@
-# 房间内界面翻译
+# In-room UI translations
 
-## 配置
+## Configuration
 
-在应用配置中设置 `brand.app.language` 与 `brand.app.translationMode`，参见
-[config.template.js](../../app/src/config.template.js)。默认语言为 `zh`，默认翻译模式为 `native`。
+Set `brand.app.language` and `brand.app.translationMode` in your app
+configuration; see [config.template.js](../../app/src/config.template.js). The
+default language is `en`; the default translation mode is `google`.
 
-| 模式     | 行为                                                              |
+| Mode     | Behavior                                                          |
 | -------- | ----------------------------------------------------------------- |
-| `google` | 使用 Google 翻译，忽略原生翻译文件。                              |
-| `auto`   | 有原生文件时使用原生文件，否则使用 Google 翻译。                  |
-| `native` | 仅使用原生文件；未翻译的文本保持英文。                            |
+| `google` | Use Google Translate; ignore native translation files.            |
+| `auto`   | Use a native file when available; otherwise use Google Translate. |
+| `native` | Use native files only; untranslated text remains English.         |
 
-在房间内，用户可通过 **设置 > 语言** 覆盖翻译模式。该覆盖保存在浏览器本地存储中，
-并在同一浏览器的后续房间中继续生效。
-用户切换翻译模式时，应用会给出简短提示并重新加载页面，以便完整应用所选模式。
+In a room, users can override the translation mode from **Settings > Language**.
+The mode override is persisted in browser local storage and reused in
+subsequent rooms on the same browser.
+When users change translation mode, the app shows a short notice and reloads
+the page so the selected mode can be fully applied.
 
-模式覆盖的优先级：`浏览器覆盖` → `服务端配置默认值`。
+Mode override precedence is: `browser override` → server config default.
 
-## 新增语言
+## Adding a language
 
-1. 将 [en.json](./en.json) 复制为以语言代码命名的文件，例如 `hu.json`。
-2. 翻译各条值，保持英文键不变。
-3. 在 [i18n.js](../js/i18n.js) 的 `LANG_DISPLAY` 中加入该语言代码、国旗与本地名称；
-   若是从右到左的语言，还需把代码加入 `RTL_LANGS`。
-4. 将 `brand.app.language` 设为该语言代码，并把 `brand.app.translationMode` 设为
-   `auto` 或 `native`。
+1. Copy [en.json](./en.json) to a file named for the language code, such as
+   `hu.json`.
+2. Translate the values, keeping the English keys unchanged.
+3. Add the language code, flag, and native name to `LANG_DISPLAY` in
+   [i18n.js](../js/i18n.js). For right-to-left languages, also add the code to
+   `RTL_LANGS`.
+4. Set `brand.app.language` to the language code and
+   `brand.app.translationMode` to `auto` or `native`.
 
-## 命名空间
+## Namespaces
 
-| 命名空间   | 内容                               |
-| ---------- | ---------------------------------- |
-| `tooltips` | 悬停提示                           |
-| `buttons`  | 按钮文字与相关属性                 |
-| `labels`   | 静态文本、标题与标签类属性         |
-| `dialogs`  | 弹窗标题、正文、按钮与输入框       |
-| `toasts`   | 通知提示                           |
+| Namespace  | Content                                     |
+| ---------- | ------------------------------------------- |
+| `tooltips` | Hover hints                                 |
+| `buttons`  | Button text and attributes                  |
+| `labels`   | Static text, headings, and label attributes |
+| `dialogs`  | Popup titles, text, buttons, and inputs     |
+| `toasts`   | Notifications                               |
 
-## 回退行为
+## Fallback behavior
 
-缺失的命名空间、键或空值会回退为原始英文文本，因此译文可以逐步补充。键（包括标点与大小写）
-必须与英文原文完全一致。请保留译文中的 `{name}` 等占位符。
+Missing namespaces, keys, or empty values use the original English text, so
+translations can be added incrementally. Keep keys, including their punctuation
+and casing, identical to the English source. Preserve placeholders such as
+`{name}` in translated values.
 
-在 `auto` 模式下，若语言文件不可用则使用 Google 翻译。一旦加载了原生文件，未命中的条目
-会保持英文，不会逐条回退到 Google 翻译。
+In `auto` mode, Google Translate is used if the language file is unavailable.
+When a native file is loaded, missing entries remain English; they do not fall
+back individually to Google Translate.
 
-## 同步翻译键
+## Synchronize translation keys
 
-修改房间内界面文案后，在仓库根目录执行：
+After changing in-room UI strings, run this from the repository root:
 
 ```bash
 npm run lang
 ```
 
-该脚本会重新生成 `en.json` 并同步其他语言文件：保留已有译文、保持与 `en.json` 相同的键顺序、
-为新键补充英文值、删除失效键。提交前请审查改动。
+The script regenerates `en.json` and synchronizes other language files,
+preserving existing translations, keeping keys in the same order as `en.json`,
+adding missing keys with English values, and removing stale keys. Review the
+changes before committing.
 
-## 自动翻译缺失值
+## Auto-translate missing values
 
-使用机器翻译仅填充缺失/未翻译的语言值（`""` 或仍等于英文键的值），并跳过 `en.json`。
-无需额外依赖（使用 Node 原生 `fetch` 调用公共 Google 翻译端点）。
+Use machine translation to fill only missing/untranslated locale values
+(`""` or values still equal to the English key), while skipping `en.json`.
+No extra dependencies are needed (plain Node `fetch` against the public Google Translate endpoint).
 
-执行翻译：
+Run translation:
 
 ```bash
 npm run lang:translate
 ```
 
-请求会限速，并在触发限流时退避重试。若某次运行仍因临时限制而中断，稍等片刻后再次执行
-`npm run lang:translate` 即可。进度按批次保存，重跑会从已翻译的值继续。
+Requests are paced and retried with backoff on rate limits. If a run still stops due to temporary
+limits, wait a bit and run `npm run lang:translate` again. Progress is saved after each batch,
+so reruns resume from the already translated values.
 
-`{占位符}` 在翻译过程中受保护（若译文无法保留占位符，则保持英文原文），
-`ID`、`OK`、`URL`、`FULL HD` 这类全大写缩写会保持原样。
+`{placeholders}` are protected during translation (a value whose placeholders would not survive
+keeps its English text), and short all-caps acronyms such as `ID`, `OK`, `URL` or `FULL HD` are left untouched.
 
-可选的定向运行：
+Optional targeted run:
 
 ```bash
-npm run lang:translate -- --locale it          # 单个语言（或 --locale it,de）
-npm run lang:translate -- --max-batches 0      # 不限制单语言批次数（默认 30 批，每批 5 条）
+npm run lang:translate -- --locale it          # single locale (or --locale it,de)
+npm run lang:translate -- --max-batches 0      # no per-locale batch limit (default: 30 batches of 5 values)
 npm run lang:translate -- --help
 ```
 
-或一步完成抽取/同步 + 翻译：
+Or run both extraction/sync + translation:
 
 ```bash
 npm run lang:auto
 ```
 
-机器翻译只是起点，提交前请人工复核。
+Machine translations are a starting point; review them before committing.
