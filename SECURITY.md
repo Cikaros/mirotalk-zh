@@ -1,25 +1,25 @@
-# Security Policy
+# 安全策略
 
-## Reporting a Vulnerability
+## 报告安全问题
 
-If you have discovered a security issue, please report it privately through [GitHub Security Advisories](https://github.com/miroslavpejic85/mirotalk/security/advisories/new).
-Please refrain from creating a public GitHub issue or disclosing the vulnerability publicly.
-We prefer a Coordinated Vulnerability Disclosure (CVD) to properly understand and fix the root cause problem.
+如果你发现了安全问题，请通过 [GitHub Security Advisories](https://github.com/miroslavpejic85/mirotalk/security/advisories/new) 私下报告。
+请勿创建公开的 GitHub issue，也不要公开披露该漏洞。
+我们更希望采用协同漏洞披露（CVD）方式，以便准确理解并修复根因。
 
-The advisory form guides you through the required details, so please describe the issue.
+该公告表单会引导你填写必要信息，请尽量详细描述问题。
 
-A member of the security team will confirm the vulnerability, determine its impact, and develop a fix.
-The fix will be applied to the master branch, tested, and packaged in the next security release.
+安全团队成员会确认漏洞、评估影响并制定修复方案。
+修复会合并到 master 分支、经过测试，并随下一个安全版本发布。
 
-Thanks in advance for your support to make our products safer!
+感谢你为提升产品安全性提供的支持！
 
 ---
 
-## 🙏 Acknowledgements
+## 🙏 致谢
 
-We would like to extend our gratitude to the following individuals for their responsible disclosure of security vulnerabilities:
+感谢以下人员负责任地披露安全漏洞：
 
-| Name                  | Contact                                                |
+| 姓名                  | 联系方式                                               |
 | --------------------- | ------------------------------------------------------ |
 | `Vishal Shukla`       | [GitHub](https://github.com/shukla304)                 |
 | `Mutsumi Safe`        | [GitHub](https://github.com/nakasakisoyorin99-ship-it) |
@@ -29,4 +29,4 @@ We would like to extend our gratitude to the following individuals for their res
 | `waterhunter2000-svg` | [GitHub](https://github.com/waterhunter2000-svg)       |
 | `Liam-G`              | [GitHub](https://github.com/Liam-G)                    |
 
-Their dedication to security has contributed to the continuous improvement of our systems, ensuring the safety and privacy of our users and data.
+他们对安全的投入帮助我们持续改进系统，保障用户与数据的安全和隐私。

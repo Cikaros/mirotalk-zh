@@ -1,33 +1,33 @@
-# CoTURN Setup Guide
+# CoTURN 部署指南
 
-Set up `CoTURN` with Docker for NAT traversal and media relay in WebRTC applications.
+在 WebRTC 应用中使用 Docker 部署 `CoTURN`，以实现 NAT 穿透与媒体中继。
 
 ---
 
-## Installation Steps
+## 安装步骤
 
-### 1. Prepare Docker Compose
+### 1. 准备 Docker Compose
 
-1. Copy the template:
+1. 复制模板：
     ```bash
     cp docker-compose.template.yml docker-compose.yml
     ```
-2. Edit `docker-compose.yml` to fit your environment.
-3. Use Let's Encrypt and Certbot for SSL certificates. Replace `YOUR.DOMAIN` in `docker-compose.yml` with your actual domain name.
-    - Learn more about Let's Encrypt: [Click here](https://letsencrypt.org/).
-    - Learn more about Certbot: [Click here](https://certbot.eff.org/).
+2. 按你的环境修改 `docker-compose.yml`。
+3. 使用 Let's Encrypt 与 Certbot 获取 SSL 证书，并把 `docker-compose.yml` 中的 `YOUR.DOMAIN` 替换为你的实际域名。
+    - 了解 Let's Encrypt：[点此查看](https://letsencrypt.org/)。
+    - 了解 Certbot：[点此查看](https://certbot.eff.org/)。
 
-### 2. Configure TURN Server
+### 2. 配置 TURN 服务器
 
-1. Copy the template:
+1. 复制模板：
     ```bash
     cp turnserver.template.conf turnserver.conf
     ```
-2. Edit `turnserver.conf`:
-    - Replace `YOUR.DOMAIN.NAME` with your domain.
-    - Replace `YOUR.USERNAME` and `YOUR.PASSWORD` with your credentials.
+2. 编辑 `turnserver.conf`：
+    - 把 `YOUR.DOMAIN.NAME` 替换为你的域名。
+    - 把 `YOUR.USERNAME` 与 `YOUR.PASSWORD` 替换为你的凭据。
 
-    Example:
+    示例：
 
     ```text
     server-name=example.com
@@ -35,21 +35,21 @@ Set up `CoTURN` with Docker for NAT traversal and media relay in WebRTC applicat
     user=username:password
     ```
 
-### 3. Verify Files
+### 3. 检查文件
 
-Ensure `turnserver.conf` and `docker-compose.yml` are in the same directory.
+确认 `turnserver.conf` 与 `docker-compose.yml` 位于同一目录。
 
-### 4. Start the Server
+### 4. 启动服务
 
-Run:
+执行：
 
 ```bash
 docker-compose up -d
 ```
 
-### 5. Check Logs (Optional)
+### 5. 查看日志（可选）
 
-Check logs to verify the server:
+查看日志以确认服务状态：
 
 ```bash
 docker-compose logs -f <service_name>
@@ -57,10 +57,10 @@ docker-compose logs -f <service_name>
 
 ---
 
-## Notes
+## 注意事项
 
-- Open ports (e.g., 3478, 5349 for TURN) on your firewall.
-- Use secure credentials.
-- Test with a WebRTC application.
+- 在防火墙上开放相应端口（例如 TURN 的 3478、5349）。
+- 使用安全的凭据。
+- 用 WebRTC 应用进行测试。
 
-For more, visit the [official documentation](https://docs.mirotalk.com/coturn/installation/).
+更多内容请参阅[官方文档](https://docs.mirotalk.com/coturn/installation/)。

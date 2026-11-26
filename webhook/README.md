@@ -1,31 +1,31 @@
-# Webhooks Example
+# Webhook 示例
 
 ![webhook](./webhooks.png)
 
-This example shows how to set up a server to listen for MiroTalk P2P webhook events (join, disconnect).
+本例演示如何搭建一个服务器，用于接收 MiroTalk P2P 的 webhook 事件（join、disconnect）。
 
-### Step 1: Enable Webhooks
+### 步骤 1：启用 Webhook
 
-Edit `app/src/config.js` to enable webhooks:
+编辑 `app/src/config.js` 以启用 webhook：
 
 ```javascript
 webhook: {
-    enabled: true, // Enable webhook functionality
-    url: 'http://localhost:8888/webhook-endpoint', // Webhook server URL
+    enabled: true, // 启用 webhook 功能
+    url: 'http://localhost:8888/webhook-endpoint', // webhook 服务器地址
 },
 ```
 
 ---
 
-### Step 2: Run the Webhook Server
+### 步骤 2：运行 Webhook 服务器
 
-1. **Install dependencies**:
+1. **安装依赖**：
 
     ```bash
     npm install
     ```
 
-2. **Start the server**:
+2. **启动服务器**：
 
     ```bash
     npm start
@@ -33,11 +33,11 @@ webhook: {
 
 ---
 
-### Step 3: Webhook Events
+### 步骤 3：Webhook 事件
 
-MiroTalk P2P sends HTTP `POST` requests to the specified URL with event data:
+MiroTalk P2P 会向指定 URL 发送 HTTP `POST` 请求，携带事件数据：
 
-**Example Payload**:
+**请求体示例**：
 
 ```json
 {
@@ -46,5 +46,5 @@ MiroTalk P2P sends HTTP `POST` requests to the specified URL with event data:
 }
 ```
 
-- **Events**: `join`, `disconnect`.
-- **Data**: Includes `event` and custom `data`.
+- **事件**：`join`、`disconnect`。
+- **数据**：包含 `event` 与自定义的 `data`。

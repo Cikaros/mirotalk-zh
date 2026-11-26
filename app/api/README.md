@@ -1,14 +1,14 @@
 ![restAPI](restAPI.png)
 
-## Create a Meeting
+## 创建会议
 
-To initiate a meeting, send an HTTP request to MiroTalk’s server with your API key. Replace the default secret key in `.env` with your own.
+要发起会议，请携带你的 API 密钥向 MiroTalk 服务器发送 HTTP 请求。请把 `.env` 中的默认密钥替换为你自己的密钥。
 
 ```bash
 API_KEY_SECRET=mirotalkp2p_default_secret
 ```
 
-Use the following examples to make API calls:
+可参考以下示例发起 API 调用：
 
 ```bash
 # Node.js
@@ -24,7 +24,7 @@ php token.php
 # Python
 python3 meeting.py
 python3 join.py
-python3 token.py # rename token in something else
+python3 token.py # 请把 token 重命名为其他名称
 
 # Bash
 ./meeting.sh
@@ -32,13 +32,13 @@ python3 token.py # rename token in something else
 ./token.sh
 ```
 
-The server response will contain a meeting URL that can be embedded in your client using an iframe.
+服务端响应中会包含会议 URL，你可以用 iframe 将其嵌入自己的客户端。
 
 ---
 
-## Embed a Meeting
+## 嵌入会议
 
-To embed a meeting in your service or app, use an iframe with the source attribute set to the meeting URL obtained from the HTTP response.
+要把会议嵌入到你的服务或应用中，请使用 iframe，并将 src 属性设置为 HTTP 响应中获得的会议 URL。
 
 ```html
 <iframe
@@ -50,9 +50,9 @@ To embed a meeting in your service or app, use an iframe with the source attribu
 
 ---
 
-## Fast Integration
+## 快速集成
 
-Integrate video meetings into your website or application quickly by incorporating the following iframe code:
+把下面的 iframe 代码加入你的网站或应用，即可快速集成视频会议：
 
 ```html
 <iframe
