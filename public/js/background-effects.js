@@ -3,8 +3,8 @@
 // The main-thread engine and the worker load the same MediaPipe Tasks Vision release
 const BG_TASKS_VISION_VERSION = '1.2.0';
 const BG_TASKS_VISION = Object.freeze({
-    visionBundleUrl: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${BG_TASKS_VISION_VERSION}/vision_bundle.mjs`,
-    wasmBaseUrl: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${BG_TASKS_VISION_VERSION}/wasm`,
+    visionBundleUrl: `https://jsd.onmicrosoft.cn/npm/@mediapipe/tasks-vision@${BG_TASKS_VISION_VERSION}/vision_bundle.mjs`,
+    wasmBaseUrl: `https://jsd.onmicrosoft.cn/npm/@mediapipe/tasks-vision@${BG_TASKS_VISION_VERSION}/wasm`,
     // General (256x256) model: more accurate edges than the landscape one
     modelUrl:
         'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite',
