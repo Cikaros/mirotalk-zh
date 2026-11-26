@@ -9,18 +9,18 @@ const log = new Logger('HtmlInjector');
 
 class HtmlInjector {
     constructor(filesPath, config) {
-        this.filesPath = filesPath; // Array of file paths to cache
-        this.cache = {}; // Object to store cached files
-        this.config = config; // Configuration containing metadata (OG, title, etc.)
-        this.injectData = this.getInjectData(); // Initialize dynamic injection data
-        this.watcher = null; // File watcher instance
+        this.filesPath = filesPath; // 需要缓存的文件路径数组
+        this.cache = {}; // 存放缓存文件内容的对象
+        this.config = config; // 包含元数据（OG、标题等）的配置
+        this.injectData = this.getInjectData(); // 初始化动态注入数据
+        this.watcher = null; // 文件监听实例
 
-        this.preloadPages(filesPath); // Preload pages at startup
-        this.watchFiles(filesPath); // Watch files for changes
+        this.preloadPages(filesPath); // 启动时预加载页面
+        this.watchFiles(filesPath); // 监听文件变化
         log.info('filesPath cached', this.filesPath);
     }
 
-    // Function to get dynamic data for injection (e.g., OG data, title, etc.)
+    // 获取用于注入的动态数据（如 OG 数据、标题等）
     getInjectData() {
         const ogUrl = this.config?.og?.url || 'https://p2p.mirotalk.com';
         const ogDescription =
@@ -35,7 +35,7 @@ class HtmlInjector {
             OG_IMAGE: ogImage,
             OG_URL: ogUrl,
             CANONICAL_URL: `${normalizeBaseUrl(ogUrl)}/`,
-            // Pre-serialized JSON-LD, injected raw (not HTML-escaped) inside a <script type="application/ld+json"> tag
+            // 预序列化的 JSON-LD，原样注入（不做 HTML 转义）到 <script type="application/ld+json"> 标签中
             JSON_LD: buildJsonLd({
                 name: this.config?.og?.siteName || 'MiroTalk',
                 description: ogDescription,
@@ -43,16 +43,16 @@ class HtmlInjector {
                 image: ogImage,
             }),
             APP_VERSION: this.config?.html?.version === false ? '' : `v${packageJson.version}`,
-            // Add more data here as needed with fallbacks
+            // 可按需在此添加更多带兜底值的数据
         };
     }
 
-    // Replace visible placeholders that must never leak as raw {{...}} text
+    // 替换可见占位符，避免原始 {{...}} 文本泄露到页面
     replaceAppVersion(html) {
         return html.replace(/{{APP_VERSION}}/g, this.injectData.APP_VERSION);
     }
 
-    // Replace the SEO placeholders that must resolve even when brand injection is disabled
+    // 替换 SEO 占位符，即使关闭品牌注入也必须完成解析
     replaceSeoPlaceholders(html) {
         return html
             .replace(/{{CANONICAL_URL}}/g, () => this.escapeHtml(this.injectData.CANONICAL_URL))
@@ -64,37 +64,37 @@ class HtmlInjector {
         return String(value).replace(/[&<>"']/g, (character) => entities[character]);
     }
 
-    // Installable app (manifest link + service worker registration), independent of brand htmlInjection
+    // 可安装应用（manifest 链接 + Service Worker 注册），与品牌 htmlInjection 无关
     replacePwaSection(html) {
         return html.replace(/<!-- PWA_START -->([\s\S]*?)<!-- PWA_END -->/g, (_, content) =>
             isPwaEnabled(this.config) ? content : ''
         );
     }
 
-    // Function to load a file into the cache
+    // 把文件加载进缓存
     loadFileToCache(filePath) {
         try {
             const content = fs.readFileSync(filePath, 'utf-8');
-            this.cache[filePath] = this.replacePwaSection(content); // Store the content in cache
+            this.cache[filePath] = this.replacePwaSection(content); // 将内容存入缓存
         } catch (err) {
             log.error(`Error reading file: ${filePath}`, err);
         }
     }
 
-    // Function to preload pages into the cache
+    // 预加载页面到缓存
     preloadPages(filePaths) {
         filePaths.forEach((filePath) => this.loadFileToCache(filePath));
     }
 
-    // Function to watch files for changes using chokidar
+    // 使用 chokidar 监听文件变化
     watchFiles(filePaths) {
         if (this.watcher) {
-            this.watcher.close(); // Close existing watcher if any
+            this.watcher.close(); // 若已有监听器则先关闭
         }
 
         this.watcher = chokidar.watch(filePaths, {
             persistent: true,
-            ignoreInitial: true, // Ignore initial 'add' events
+            ignoreInitial: true, // 忽略初始的 'add' 事件
         });
 
         this.watcher
@@ -108,7 +108,7 @@ class HtmlInjector {
             });
     }
 
-    // Function to inject dynamic data (e.g., OG, TITLE, etc.) into a given file
+    // 将动态数据（如 OG、TITLE 等）注入指定文件
     injectHtml(filePath, res) {
         if (!this.cache[filePath]) {
             log.error(`File not cached: ${filePath}`);
@@ -118,13 +118,13 @@ class HtmlInjector {
             return;
         }
 
-        // Check if HTML injection is enabled in the config
+        // 检查配置中是否启用了 HTML 注入
         if (!this.config?.htmlInjection) {
             return res.send(this.replaceSeoPlaceholders(this.replaceAppVersion(this.cache[filePath])));
         }
 
         try {
-            // Replace placeholders with dynamic data (OG, TITLE, etc.)
+            // 用动态数据（OG、TITLE 等）替换占位符
             const modifiedHTML = this.replaceSeoPlaceholders(
                 this.replaceAppVersion(
                     this.cache[filePath].replace(/{{(OG_[A-Z_]+)}}/g, (_, key) =>
@@ -144,7 +144,7 @@ class HtmlInjector {
         }
     }
 
-    // Cleanup watcher when the instance is no longer needed
+    // 实例不再需要时清理监听器
     cleanup() {
         if (this.watcher) {
             this.watcher.close();

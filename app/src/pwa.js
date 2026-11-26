@@ -5,7 +5,7 @@ const path = require('path');
 
 const packageJson = require('../../package.json');
 
-// Installable app (PWA): web app manifest + service worker, built from config.brand
+// 可安装应用（PWA）：Web 应用清单 + Service Worker，配置来自 config.brand
 
 const SERVICE_WORKER_PATH = path.join(__dirname, '../../public/sw.js');
 
@@ -23,7 +23,7 @@ const DEFAULTS = {
 
 const ICON_TYPES = { png: 'image/png', svg: 'image/svg+xml', webp: 'image/webp', ico: 'image/x-icon' };
 
-// Served instead of sw.js when the PWA is disabled, so already-installed workers remove themselves
+// PWA 关闭时代替 sw.js 返回，使已安装的 Service Worker 自行注销
 const UNREGISTER_SERVICE_WORKER = `'use strict';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
@@ -63,7 +63,7 @@ function icon(src, sizes, purpose) {
 }
 
 function buildWebManifest(brand = {}) {
-    // Same rule as HtmlInjector: brand customization only applies when htmlInjection is enabled
+    // 与 HtmlInjector 规则一致：仅在启用 htmlInjection 时才应用品牌定制
     const branded = brand?.htmlInjection !== false;
     const pwa = (branded && brand?.pwa) || {};
     const app = (branded && brand?.app) || {};
@@ -105,7 +105,7 @@ function buildWebManifest(brand = {}) {
 
 let serviceWorkerSource = null;
 
-// The app version is baked into the worker so every release is byte-different and refreshes its cache
+// 应用版本会被写入 worker，使每次发布的内容都不同，从而刷新其缓存
 function buildServiceWorker(brand = {}) {
     if (!isPwaEnabled(brand)) return UNREGISTER_SERVICE_WORKER;
     if (serviceWorkerSource === null) {

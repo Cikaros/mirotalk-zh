@@ -11,7 +11,7 @@ const { isChinese } = require('../lib/uiText');
  * A client-supplied value (e.g. username) could be varied per request to get a
  * fresh bucket and defeat the limit.
  */
-// ipKeyGenerator groups IPv6 addresses by subnet so a client can't dodge the limit by rotating addresses
+// ipKeyGenerator 按子网归组 IPv6 地址，避免客户端通过轮换地址绕过限流
 const getClientIP = (req) => ipKeyGenerator(req.ip || req.socket?.remoteAddress);
 
 const plural = (minutes) => `${minutes} minute${minutes == 1 ? '' : 's'}`;
@@ -21,7 +21,7 @@ const loginLimitMessage = () =>
         ? `登录尝试次数过多，请在 ${minBlockTime} 分钟后重试。`
         : `Too many login attempts. Please try again after ${plural(minBlockTime)}.`;
 
-// Login attempts limit
+// 登录尝试次数限制
 const maxAttempts = config.host.maxLoginAttempts;
 const minBlockTime = config.host.minLoginBlockTime; // in minutes
 const loginLimiter = rateLimit({

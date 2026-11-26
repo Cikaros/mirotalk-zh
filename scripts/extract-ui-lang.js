@@ -1,16 +1,16 @@
 'use strict';
 
 /**
- * Dev helper: generate the in-room UI translation template (public/lang/en.json).
+ * 开发辅助脚本：生成界面翻译模板（public/lang/en.json）。
  *
- * Scans the source of every page that loads i18n.js (in-room, login, waiting room) for
- * user-facing English strings and groups them by
- * namespace (tooltips / buttons / labels / dialogs / toasts). Values are the English
- * source itself so translators can copy en.json -> <lang>.json and fill in.
+ * 扫描所有加载了 i18n.js 的页面（房间内、登录页、等候室，以及落地页、
+ * 新建通话、自定义房间、活跃房间、隐私政策、404、STUN/TURN 测试页）中的
+ * 用户可见英文文案，按命名空间（tooltips / buttons / labels / dialogs / toasts）分组。
+ * 各条的值就是英文原文，译者在 en.json -> <lang>.json 基础上填写即可。
  *
- * Usage: node scripts/extract-ui-lang.js
+ * 用法：node scripts/extract-ui-lang.js
  *
- * The output is a starting point and should be reviewed by hand before shipping.
+ * 输出仅为起点，发布前需人工复核。
  */
 
 const fs = require('fs');
@@ -102,7 +102,7 @@ function unescapeJs(str) {
     return str.replace(/\\(['"\\])/g, '$1').replace(/\\n/g, ' ');
 }
 
-// Pages that load i18n.js (in-room, login, waiting room) share the same dictionary.
+// 所有加载了 i18n.js 的页面（房间内、登录页、等候室，以及落地页等）共用同一份词典。
 function getI18nPages() {
     const i18nScriptRe = /<script[^>]+src\s*=\s*['"]\.\.\/js\/i18n\.js['"]/i;
     return fs
@@ -113,7 +113,7 @@ function getI18nPages() {
         .filter((file) => i18nScriptRe.test(fs.readFileSync(file, 'utf8')));
 }
 
-// Local scripts loaded by every i18n page (runtime strings share the same dictionary).
+// 每个 i18n 页面加载的本地脚本（运行时文案共用同一份词典）。
 function getI18nJsFiles() {
     const files = new Set();
     const scriptRe = /<script[^>]+src\s*=\s*['"]\.\.\/js\/([^'"?#]+\.js)['"]/gi;
@@ -168,25 +168,25 @@ function scanCallbackReturns(src, property, bucket) {
 }
 
 // ####################################################
-// JS scan
+// JS 扫描
 // ####################################################
 
 function scanJs(file) {
     const src = fs.readFileSync(file, 'utf8');
     let m;
 
-    // Tooltips: setTippy(<id>, '<text>', ...)
+    // 悬停提示：setTippy(<id>, '<text>', ...)
     const tippyRe = /setTippy\(\s*[^,]+?,\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = tippyRe.exec(src))) add('tooltips', unescapeJs(m[2]));
 
-    // Tooltips written as ternaries: setTippy(<id>, cond ? '<a>' : '<b>', ...)
+    // 三元表达式形式的悬停提示：setTippy(<id>, cond ? '<a>' : '<b>', ...)
     const tippyTernRe = /setTippy\([^,]+,\s*[^,?'"]*\?\s*(['"])((?:\\.|(?!\1).)*)\1\s*:\s*(['"])((?:\\.|(?!\3).)*)\3/g;
     while ((m = tippyTernRe.exec(src))) {
         add('tooltips', unescapeJs(m[2]));
         add('tooltips', unescapeJs(m[4]));
     }
 
-    // Toasts: userLog(<type>, '<text>', ...) / toastMessage(<icon>, '<title>', ...) / msgPopup(<icon>, '<text>', ...)
+    // 通知提示：userLog(<type>, '<text>', ...) / toastMessage(<icon>, '<title>', ...) / msgPopup(<icon>, '<text>', ...)
     const logRe = /(?:userLog|toastMessage|msgPopup)\(\s*[^,]+?,\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = logRe.exec(src))) add('toasts', unescapeJs(m[2]));
 
@@ -197,11 +197,11 @@ function scanJs(file) {
         add('toasts', unescapeJs(m[4]));
     }
 
-    // Dialogs: Swal.fire fields (string literals)
+    // 弹窗：Swal.fire 的字段（字符串字面量）
     const fieldRe = new RegExp(`\\b(${DIALOG_FIELDS.join('|')})\\s*:\\s*(['"])((?:\\\\.|(?!\\2).)*)\\2`, 'g');
     while ((m = fieldRe.exec(src))) add('dialogs', unescapeJs(m[3]));
 
-    // Dialogs: Swal.fire fields using backtick literals without interpolation
+    // 弹窗：Swal.fire 中使用不含插值的反引号字面量字段
     const fieldTplRe = new RegExp(`\\b(${DIALOG_FIELDS.join('|')})\\s*:\\s*\`([^\`$]*)\``, 'g');
     while ((m = fieldTplRe.exec(src))) add('dialogs', unescapeJs(m[2]));
 
@@ -214,7 +214,7 @@ function scanJs(file) {
         add('dialogs', unescapeJs(m[5]));
     }
 
-    // Dialog strings passed through the runtime translation helper.
+    // 经运行时翻译辅助函数处理的弹窗文案。
     const dialogTextRe = /translateDialogText\(\s*(['"])((?:\\.|(?!\1).)*)\1\s*\)/g;
     while ((m = dialogTextRe.exec(src))) add('dialogs', unescapeJs(m[2]));
 
@@ -223,16 +223,16 @@ function scanJs(file) {
 
     scanCallbackReturns(src, 'inputValidator', 'dialogs');
 
-    // Explicit translation calls mark dynamically-built labels that a DOM scan cannot infer.
+    // 显式翻译调用用于标记 DOM 扫描无法推断的动态文案。
     const translateRe = /\bt\(\s*(['"])((?:\\.|(?!\1).)*)\1\s*\)/g;
     while ((m = translateRe.exec(src))) add('labels', unescapeJs(m[2]));
 
-    // Namespace-aware runtime translations for dynamic controls.
+    // 动态控件中按命名空间进行的运行时翻译。
     const namespacedTranslateRe =
         /(?:window\.)?i18n\?*\.t\(\s*(['"])((?:\\.|(?!\1).)*)\1\s*,\s*(['"])(tooltips|buttons|labels|dialogs|toasts)\3\s*\)/g;
     while ((m = namespacedTranslateRe.exec(src))) add(m[4], unescapeJs(m[2]));
 
-    // Dynamic attributes translated through the local setTranslatedAttribute helper.
+    // 通过本地 setTranslatedAttribute 辅助函数翻译的动态属性。
     const translatedAttributeRe =
         /setTranslatedAttribute\(\s*[^,]+,\s*(['"])[^'"]+\1,\s*(?:[^,?()]+\?\s*)?(['"])((?:\\.|(?!\2).)*)\2(?:\s*:\s*(['"])((?:\\.|(?!\4).)*)\4)?,\s*(['"])(tooltips|buttons|labels|dialogs|toasts)\6\s*\)/g;
     while ((m = translatedAttributeRe.exec(src))) {
@@ -240,18 +240,18 @@ function scanJs(file) {
         if (m[5]) add(m[7], unescapeJs(m[5]));
     }
 
-    // Login / waiting room texts translated at runtime through local helpers (labels namespace).
+    // 登录页 / 等候室在运行时通过本地辅助函数翻译的文案（labels 命名空间）。
     const pageTextRe =
         /\b(?:showLoginError|translateLoginText|translateWaitingText)\(\s*(?:[^,?()'"]+\?\s*)?(['"])((?:\\.|(?!\1).)*)\1(?:\s*:\s*(['"])((?:\\.|(?!\3).)*)\3)?/g;
     while ((m = pageTextRe.exec(src))) {
         add('labels', unescapeJs(m[2]));
         if (m[4]) add('labels', unescapeJs(m[4]));
     }
-    // Waiting room BRAND texts: the English fallback is translated at runtime.
+    // 等候室的 BRAND 文案：英文兜底值会在运行时被翻译。
     const waitingRoomTextRe = /\bgetWaitingRoomBrand\(\s*[^,]+,\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = waitingRoomTextRe.exec(src))) add('labels', unescapeJs(m[2]));
 
-    // Declarative tooltip keys used by dynamically-built controls.
+    // 动态控件使用的声明式悬停提示键。
     const tooltipListRe = /\bconst\s+\w*TooltipLabels\s*=\s*\[([\s\S]*?)\];/g;
     let tooltipList;
     while ((tooltipList = tooltipListRe.exec(src))) {
@@ -259,41 +259,41 @@ function scanJs(file) {
         while ((m = stringRe.exec(tooltipList[1]))) add('tooltips', unescapeJs(m[2]));
     }
 
-    // Dynamically-built UI text: text nodes and textContent/innerText assignments.
+    // 动态构建的界面文案：文本节点与 textContent/innerText 赋值。
     const textNodeRe = /createTextNode\(\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = textNodeRe.exec(src))) add('labels', unescapeJs(m[2]));
     const textContentRe = /\.(?:textContent|innerText)\s*=\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = textContentRe.exec(src))) add('labels', unescapeJs(m[2]));
 
-    // Device menu headers/options: appendMenuHeader(el, icon, '<text>') / appendSelectOptions(el, sel, '<text>', ...)
+    // 设备菜单标题 / 选项：appendMenuHeader(el, icon, '<text>') / appendSelectOptions(el, sel, '<text>', ...)
     const helperRe = /(?:appendMenuHeader|appendSelectOptions)\([^,]*,[^,]*,\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = helperRe.exec(src))) add('labels', unescapeJs(m[2]));
 
-    // Participant dropdown menu items: getMsgerParticipantDropdownActionMarkup(id, icon, '<label>', ...)
+    // 参会者下拉菜单项：getMsgerParticipantDropdownActionMarkup(id, icon, '<label>', ...)
     const dropdownRe = /getMsgerParticipantDropdownActionMarkup\([^,]*,[^,]*,\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = dropdownRe.exec(src))) add('buttons', unescapeJs(m[2]));
 
-    // Video-tile menu items: createDropdownItem / createResponsiveDropdownItem(btn, '<label>', ...)
+    // 视频画面菜单项：createDropdownItem / createResponsiveDropdownItem(btn, '<label>', ...)
     const dropdownItemRe = /(?:createDropdownItem|createResponsiveDropdownItem)\([^,]+,\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = dropdownItemRe.exec(src))) add('buttons', unescapeJs(m[2]));
 
-    // Dynamic UI labels passed as object props or default params (participant subtitles, file picker copy).
+    // 以对象属性或默认参数传入的动态界面文案（参会者副标题、文件选择器文案）。
     const subtitleRe =
         /(?:participantSubtitle|emptyStateTitle|emptyStateSubtitle|helperText)\s*[:=]\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = subtitleRe.exec(src))) add('labels', unescapeJs(m[2]));
 
-    // helperText assigned via a short ternary: capture the plain-string branch.
+    // 通过简短三元表达式赋值的 helperText：取纯字符串分支。
     const helperTernRe = /helperText:[^,{}]{0,160}?\?\s*(['"])((?:\\.|(?!\1).)*)\1/g;
     while ((m = helperTernRe.exec(src))) add('labels', unescapeJs(m[2]));
 }
 
 // ####################################################
-// HTML scan (button-aware state machine)
+// HTML 扫描（识别 button 的状态机）
 // ####################################################
 
 function scanHtml(file) {
     let html = fs.readFileSync(file, 'utf8');
-    // Drop comments and script/style blocks entirely.
+    // 完全移除注释以及 script/style 块。
     html = html
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<script[\s\S]*?<\/script>/gi, '')
@@ -306,7 +306,7 @@ function scanHtml(file) {
 
     const handleText = (text) => {
         const bucket = buttonDepth > 0 ? 'buttons' : 'labels';
-        // A run of text may contain multiple entities/newlines; treat as one label.
+        // 一段文本可能包含多个实体 / 换行，合并为一个标签处理。
         add(bucket, text);
     };
 
@@ -338,7 +338,7 @@ function scanHtml(file) {
 }
 
 // ####################################################
-// Build output
+// 生成输出
 // ####################################################
 
 seedCuratedKeys();

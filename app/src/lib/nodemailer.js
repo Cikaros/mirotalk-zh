@@ -7,7 +7,7 @@ const log = new Logs('NodeMailer');
 const config = require('../config');
 const { t, isChinese } = require('./uiText');
 
-// Email config
+// 邮件配置
 const emailCfg = {
     alert: config.email.alert,
     host: config.email.host,
@@ -16,7 +16,7 @@ const emailCfg = {
     password: config.email.password,
     from: config.email.from,
     send_to: config.email.sendTo,
-    // Room join params
+    // 加入房间的参数
     https: config.email.https,
     server_port: config.email.serverPort,
 };
@@ -33,7 +33,7 @@ const transport = nodemailer.createTransport({
 });
 
 /**
- * Check if passed config is valid
+ * 校验传入的配置是否有效
  * @param {object} config
  * @returns bool
  */
@@ -42,7 +42,7 @@ function isConfigValid(config) {
 }
 
 /**
- * Send Email alert or notification from event
+ * 根据事件发送邮件提醒或通知
  * @param {string} event
  * @param {object} data
  * @returns void
@@ -72,7 +72,7 @@ function sendEmailAlert(event, data) {
 }
 
 /**
- * Send Email
+ * 发送邮件
  * @param {string} subject
  * @param {string} body html
  */
@@ -88,7 +88,7 @@ function sendEmail(subject, body) {
 }
 
 /**
- * Get Join room subject
+ * 获取「加入房间」邮件主题
  * @param {object} data
  * @returns string
  */
@@ -98,7 +98,7 @@ function getJoinRoomSubject(data) {
 }
 
 /**
- * Get Join room body template
+ * 获取「加入房间」邮件正文模板
  * @param {object} data
  * @returns string
  */
@@ -158,7 +158,7 @@ function getJoinRoomBody(data) {
 }
 
 /**
- * Get current data and time
+ * 获取当前日期与时间
  * @returns string
  */
 function getCurrentDataTime() {

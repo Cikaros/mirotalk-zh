@@ -1,8 +1,8 @@
-# k8s deployment
+# k8s 部署
 
 ![k8s](../public/images/k8s.png)
 
-## TLDR; and do not care way
+## 极简版：不关心细节的用法
 
 ```bash
 $ make
@@ -11,24 +11,23 @@ $ make prepare
 $ make deploy
 ```
 
-# Understanding way
+# 理解版：各文件说明
 
-If you would like to deploy Mirotalk to kubernetes
-this set of files can help you in that task
+如果你想把 Mirotalk 部署到 kubernetes，这一组文件可以帮你完成。
 
-Bellow is explanation of files in this folder which will form one output file in `output` folder
+下面说明本目录中各文件的作用，它们最终会在 `output` 目录中生成一个输出文件。
 
-## ../.env.template and your file env.txt that you should prepare
+## ../.env.template 与你需要准备的 env.txt
 
-Configuration file that is for now used to configure deployment
-you should copy `../.env.template` to current directory as `env.txt` and edit values inside to your liking
+这是用于配置部署的配置文件。
+你应当把 `../.env.template` 复制到当前目录并命名为 `env.txt`，再按需修改其中的值。
 
 ```bash
 $ cp ../.env.template env.txt
 ```
 
-Change values (if nothing else **HOST** variable must be changed so your ingress would recognize it and send requests to your deployed application),
-if you do not have public domain you can use free service called [nip.io](https://nip.io/) with domain like `p2p.192-168-1-1.nip.io` (or [sslip.io](https://sslip.io/))
+修改其中的值（若没有其他要求，**HOST** 变量必须修改，这样你的 ingress 才能识别它并把请求转发到所部署的应用）。
+如果没有公网域名，可以使用免费服务 [nip.io](https://nip.io/)，域名形如 `p2p.192-168-1-1.nip.io`（或 [sslip.io](https://sslip.io/)）。
 
 ```bash
 $ sed -i s/localhost/myshinydomain.tld/g env.txt
@@ -36,32 +35,34 @@ $ sed -i s/localhost/myshinydomain.tld/g env.txt
 
 ## p2p-deployment.yaml
 
-Main deployment file where you change image file if you would like to use yours if not official one (`image`: tag)
+主部署文件。若想使用自己的镜像而不是官方镜像（`image` 标签），在这里修改。
 
 ## p2p-cert.yaml
 
-This file represent definition of certificate (request) when using [Cert Manager](https://cert-manager.io/) to generate letsencrypt or private certificates for your domain will be pulled out from `env.txt`
+该文件定义证书（请求）。当使用 [Cert Manager](https://cert-manager.io/) 为你的域名签发
+letsencrypt 或私有证书时，域名会从 `env.txt` 中读取。
 
 ## p2p-ingress.yaml
 
-This is generic ingress object in kubernetes that is responsible to route external traffic to mirotalk deployed application and if used in conjuction with p2p-cert.yaml (default) will provide TLS enabled access to your mirotalk instance
+这是 kubernetes 中的通用 ingress 对象，负责把外部流量路由到已部署的 mirotalk 应用。
+与 p2p-cert.yaml（默认启用）配合使用时，可为你的 mirotalk 实例提供启用 TLS 的访问方式。
 
 ## p2p-service.yaml
 
-Service required for ingress to be able to know how to access deployment
+ingress 需要该 Service 才能知道如何访问 deployment。
 
 ## Makefile
 
-Helper file that allows running it to configure application how you would like
+用于按你的需求配置应用的辅助文件。
 
-after creating and changing configuration file (`env.txt`) run these two tasks, prepare will create deployment file
-and deployment will create configMap from prepared `env.txt` file.
+创建并修改配置文件（`env.txt`）后，执行以下两个任务：`prepare` 会生成部署文件，
+`deploy` 会用准备好的 `env.txt` 创建 configMap。
 
-Please run after reading all this:
+请在通读本文后再执行：
 
 ```bash
 $ make
-# edit env.txt or use sed as in TLDR section :)
+# 编辑 env.txt，或像极简版那样使用 sed :)
 $ make prepare
 $ make deploy
 ```

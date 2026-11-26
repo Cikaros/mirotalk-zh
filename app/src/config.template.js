@@ -472,16 +472,15 @@ module.exports = {
     // ##########################################################
 
     // ==========================================
-    // Branding (UI customizations)
+    // 品牌定制（界面自定义）
     // ==========================================
-    // Every value can be overridden via environment variables (see .env.template),
-    // unset variables keep the defaults below. Set BRAND_HTML_INJECTION=false to
-    // disable HTML injection and use static branding in the public/views folder.
+    // 每个值都可通过环境变量覆盖（见 env.template），未设置的变量保持下面的默认值。
+    // 把 BRAND_HTML_INJECTION 设为 false 可关闭 HTML 注入，改用 public/views 中的静态品牌。
     brand: {
         htmlInjection: getEnvBoolean(process.env.BRAND_HTML_INJECTION, true),
         app: {
-            language: process.env.UI_LANGUAGE || 'zh', // https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes
-            translationMode: process.env.UI_TRANSLATION_MODE || 'native', // UI: auto (native file else Google) | native (human files only, no Google, default) | google (always Google)
+            language: process.env.UI_LANGUAGE || 'zh', // 语言代码见 https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes
+            translationMode: process.env.UI_TRANSLATION_MODE || 'native', // 界面翻译模式：auto（有原生文件用原生，否则 Google）| native（仅人工译文，默认）| google（始终 Google）
             name: process.env.APP_NAME || 'MiroTalk',
             title:
                 process.env.APP_TITLE ||
@@ -538,14 +537,14 @@ module.exports = {
             waitingRoomElapsedMinutes: process.env.WHO_ARE_YOU_WAITING_ROOM_ELAPSED_MINUTES || '已等待 {minutes}',
             waitingRoomSongUrl: process.env.WHO_ARE_YOU_WAITING_ROOM_SONG_URL || '../sounds/waiting-music.mp3',
         },
-        // Installable app (PWA): web app manifest (/manifest.webmanifest) + small service worker (/sw.js),
-        // so the app can be installed on desktop and phones (own window, dock / home screen icon), without app stores.
-        // Name and description come from app.name / app.description. Maskable icon = full-bleed, logo inside the center 80%.
+        // 可安装应用（PWA）：Web 应用清单（/manifest.webmanifest）+ 轻量 Service Worker（/sw.js），
+        // 因此应用可安装到桌面与手机（独立窗口、程序坞/主屏图标），无需应用商店。
+        // 名称与描述来自 app.name / app.description。Maskable 图标为满幅绘制，logo 位于中心 80% 区域内。
         pwa: {
             enabled: getEnvBoolean(process.env.PWA_ENABLED, true),
-            shortName: process.env.PWA_SHORT_NAME || '', // Home screen label (empty = app.name)
-            themeColor: process.env.PWA_THEME_COLOR || '#0d0e12', // App window title bar color
-            backgroundColor: process.env.PWA_BACKGROUND_COLOR || '#0d0e12', // Splash screen color
+            shortName: process.env.PWA_SHORT_NAME || '', // 主屏图标下的名称（留空 = app.name）
+            themeColor: process.env.PWA_THEME_COLOR || '#0d0e12', // 应用窗口标题栏颜色
+            backgroundColor: process.env.PWA_BACKGROUND_COLOR || '#0d0e12', // 启动屏背景色
             icon192: process.env.PWA_ICON_192_PATH || '/images/pwa/icon-192.png',
             icon512: process.env.PWA_ICON_512_PATH || '/images/pwa/icon-512.png',
             iconMaskable: process.env.PWA_ICON_MASKABLE_PATH || '/images/pwa/icon-maskable-512.png',
@@ -614,11 +613,11 @@ module.exports = {
                 </div>
             `,
         },
-        // MiroTalk apps switcher links (visibility: html.appSwitcher / SHOW_APP_SWITCHER)
+        // MiroTalk 应用切换器链接（显隐由 html.appSwitcher / SHOW_APP_SWITCHER 控制）
         appSwitcher: {
-            domain: process.env.APP_SWITCHER_DOMAIN || 'mirotalk.com', // links default to https://{app}.{domain}/
-            apps: process.env.APP_SWITCHER_APPS || 'sfu,p2p,c2c,bro,cme,cloud', // shown apps, in order (rnd and admin are opt-in)
-            // Optional full URL per app, overrides the domain-based link (admin defaults to its docs page)
+            domain: process.env.APP_SWITCHER_DOMAIN || 'mirotalk.com', // 默认链接为 https://{app}.{domain}/
+            apps: process.env.APP_SWITCHER_APPS || 'sfu,p2p,c2c,bro,cme,cloud', // 展示的应用及顺序（rnd、admin 需显式加入）
+            // 可选：为每个应用指定完整 URL，覆盖基于 domain 生成的链接（admin 默认指向其文档页）
             urls: {
                 sfu: process.env.APP_SWITCHER_SFU_URL || '',
                 p2p: process.env.APP_SWITCHER_P2P_URL || '',
@@ -629,9 +628,9 @@ module.exports = {
                 cloud: process.env.APP_SWITCHER_CLOUD_URL || '',
                 admin: process.env.APP_SWITCHER_ADMIN_URL || '',
             },
-            docsUrl: process.env.APP_SWITCHER_DOCS_URL ?? 'https://docs.mirotalk.com/', // footer link, empty hides it
+            docsUrl: process.env.APP_SWITCHER_DOCS_URL ?? 'https://docs.mirotalk.com/', // 页脚文档链接，留空则隐藏
         },
-        // https://docs.mirotalk.com/mirotalk-p2p/integration/#widgets-integration
+        // https://docs.mirotalk.com/mirotalk-p2p/integration/#widgets-integration（在线客服组件）
         widget: {
             enabled: getEnvBoolean(process.env.WIDGET_ENABLED),
             roomId: process.env.WIDGET_ROOM_ID || 'support-room',

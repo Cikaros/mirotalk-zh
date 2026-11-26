@@ -25,7 +25,7 @@ function setRoomsContent(html) {
     roomsDiv.innerHTML = html;
 }
 
-// Security: escape user-controlled strings before injecting into innerHTML.
+// 安全：注入 innerHTML 前先转义用户可控字符串。
 function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"'`=\/]/g, (c) => {
         return {

@@ -1,22 +1,22 @@
 'use strict';
 
 /**
- * MiroTalk P2P - Optional native (human) translation for the in-room UI.
+ * MiroTalk P2P - 房间内界面的人工（原生）翻译。
  *
- * When a native language file exists at `public/lang/<lang>.json` for the configured
- * UI language, it is used to translate the in-room UI and the Google Translate widget
- * is skipped (see translate.js). When no native file exists, the existing runtime
- * machine translation (Google) remains untouched.
+ * 当配置的界面语言在 `public/lang/<lang>.json` 中存在原生语言文件时，使用该文件翻译
+ * 房间内界面，并跳过 Google 翻译小组件（见 translate.js）。若不存在原生文件，
+ * 则保持原有的运行时机器翻译（Google）不变。
  *
- * Namespaces (see public/lang/README.md):
- *   - tooltips : tippy tooltips (setTippy)
- *   - buttons  : text/attributes on <button> elements in the static HTML
- *   - labels   : all other static HTML text and title/placeholder/aria-label attributes
- *   - dialogs  : SweetAlert (Swal.fire) titles, buttons, placeholders and body text
- *   - toasts   : snackbar/toast notifications (userLog / toastMessage / msgPopup)
+ * 命名空间（见 public/lang/README.md）：
+ *   - tooltips : tippy 悬停提示（setTippy）
+ *   - buttons  : 静态 HTML 中 <button> 元素的文字与属性
+ *   - labels   : 其他静态 HTML 文本，以及 title/placeholder/aria-label 属性
+ *   - dialogs  : SweetAlert（Swal.fire）的标题、按钮、占位符与正文
+ *   - toasts   : snackbar/吐司通知（userLog / toastMessage / msgPopup）
  *
- * Keys within each namespace are the original English source strings. Missing keys
- * fall back to the original English text (the Google widget is not re-enabled).
+ * 各命名空间中的键均为英文原文。缺失的键会回退为英文原文（不会重新启用 Google 小组件）。
+ *
+ * 本仓库为中文分支：默认语言为 zh、翻译模式为 native。
  *
  * @link    GitHub: https://github.com/miroslavpejic85/mirotalk
  * @license AGPLv3
@@ -25,7 +25,7 @@
 (function () {
     const LANG_PATH = '../lang/';
 
-    // Flag + native name shown in the in-room Language settings when native mode is active.
+    // 原生模式生效时，在房间内「语言」设置中显示的国旗与本地语言名。
     const LANG_DISPLAY = {
         en: { flag: '🇬🇧', name: 'English' },
         hu: { flag: '🇭🇺', name: 'Magyar' },
@@ -59,7 +59,7 @@
     const RTL_LANGS = new Set(['ar', 'ur', 'fa']);
     const ATTR_KEYS = ['title', 'placeholder', 'aria-label', 'data-tippy-content'];
 
-    // Elements whose text content must never be translated.
+    // 其文本内容绝不能被翻译的元素。
     const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE', 'PRE', 'TEXTAREA']);
 
     const state = {
@@ -96,8 +96,8 @@
         if (!state.native || typeof text !== 'string' || text.length === 0) return text;
         const key = text.trim();
         if (key.length === 0) return text;
-        // Preferred namespace first (keeps context-specific translations like "Cancel"),
-        // then fall back across the others so a string is still translated if it exists elsewhere.
+        // 优先使用指定命名空间（保留 "Cancel" 这类依赖上下文的译法），
+        // 再依次回退到其他命名空间，这样只要某处存在该文案仍能翻译。
         let value = lookup(key, namespace);
         if (value === null) {
             for (const ns of NS_ORDER) {
@@ -109,7 +109,7 @@
         return value !== null ? text.replace(key, value) : text;
     }
 
-    // Public API used by translate.js and (optionally) other scripts.
+    // 对外 API，供 translate.js 以及其他脚本（可选）使用。
     window.i18n = {
         /**
          * Resolves once the native decision is made.
@@ -123,7 +123,7 @@
     };
 
     // ####################################################
-    // HOOKS (choke points) - no continuous DOM observer
+    // 钩子（关键切入点）—— 不使用持续的 DOM 观察器
     // ####################################################
 
     let hookRetries = 0;
@@ -139,14 +139,14 @@
                 options = Object.assign({}, options, { content: translate(options.content, 'tooltips') });
             }
             const inst = original(targets, options);
-            // Remember the original content so a live language switch can re-translate the tooltip.
+            // 记录原始内容，便于实时切换语言时重新翻译提示。
             if (source != null && inst) {
                 const list = Array.isArray(inst) ? inst : [inst];
                 for (const it of list) if (it) it.__i18nSrc = source;
             }
             return inst;
         };
-        // Preserve tippy's static helpers (setDefaultProps, delegate, hideAll, ...).
+        // 保留 tippy 的静态辅助方法（setDefaultProps、delegate、hideAll 等）。
         Object.assign(wrapped, original);
         wrapped.__i18nWrapped = true;
         window.tippy = wrapped;
@@ -157,7 +157,7 @@
         if (typeof window.Swal === 'undefined' || !window.Swal) return false; // not loaded yet, retry
         if (window.Swal.__i18nWrapped) return true;
         const Swal = window.Swal;
-        // Keep the original unbound so `this` is preserved for Swal.mixin(...) subclasses
+        // 保留未绑定的原函数，使 Swal.mixin(...) 子类中的 `this` 不被改变
         // (toasts use Swal.mixin({toast:true,...}).fire(); binding to Swal would drop their params).
         const originalFire = Swal.fire;
         const SCALAR_FIELDS = [
@@ -179,7 +179,7 @@
                         options[field] = translate(options[field], 'dialogs');
                     }
                 }
-                // Translate the rendered popup text nodes (covers `html` bodies safely).
+                // 翻译已渲染弹窗中的文本节点（可安全覆盖 `html` 正文）。
                 const userDidOpen = options.didOpen;
                 options.didOpen = function (popup) {
                     try {
@@ -196,7 +196,7 @@
         return true;
     }
 
-    // Translate feedback under the 'toasts' namespace before the shared SweetAlert renderer.
+    // 在共用的 SweetAlert 渲染之前，按 toasts 命名空间翻译反馈提示。
     function wrapToasts() {
         if (typeof window.userLog === 'function' && !window.userLog.__i18nWrapped) {
             const original = window.userLog;
@@ -226,12 +226,12 @@
             wrapped.__i18nWrapped = true;
             window.msgPopup = wrapped;
         }
-        // client.js declares these later; report ready only once at least userLog exists.
+        // client.js 稍后才声明这些函数；至少存在 userLog 时才报告就绪。
         return typeof window.userLog === 'function';
     }
 
     function installHooks() {
-        // Evaluate all so an early-ready hook installs even if another lib is still loading.
+        // 逐个尝试安装，这样即使其他库仍在加载，先就绪的钩子也能装上。
         const tippyOk = wrapTippy();
         const swalOk = wrapSwal();
         const toastsOk = wrapToasts();
@@ -242,7 +242,7 @@
     }
 
     // ####################################################
-    // STATIC DOM PASS (one-time, structure-preserving)
+    // 静态 DOM 处理（仅执行一次，保持结构不变）
     // ####################################################
 
     function namespaceFor(node) {
@@ -271,7 +271,7 @@
         for (const attr of ATTR_KEYS) {
             const current = element.getAttribute(attr);
             if (typeof current !== 'string' || current.trim().length === 0) continue;
-            // Keep the original value so switching language can re-translate from English.
+            // 保留原始值，便于切换语言时从英文重新翻译。
             const prop = '__i18nAttr_' + attr;
             const source = element[prop] != null ? element[prop] : current;
             const next = translate(source, ns);
@@ -296,13 +296,13 @@
 
     function translateTree(root, forcedNamespace) {
         if (!root) return;
-        // Attributes on the root and its descendants.
+        // 根节点及其后代节点上的属性。
         const elements = root.nodeType === Node.ELEMENT_NODE ? [root, ...root.querySelectorAll('*')] : [];
         for (const el of elements) {
             if (shouldSkip(el)) continue;
             translateAttributes(el);
         }
-        // Text nodes.
+        // 文本节点。
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
             acceptNode(node) {
                 if (!node.nodeValue || node.nodeValue.trim().length === 0) return NodeFilter.FILTER_REJECT;
@@ -337,8 +337,8 @@
         translateTree(document.body);
     }
 
-    // Translate content added after load (device menus, chat list, participant menus, tooltips).
-    // Structure-preserving: only text-node values and known attributes change, so no observer loop
+    // 翻译加载后新增的内容（设备菜单、聊天列表、参会者菜单、提示）。
+    // 保持结构不变：只改文本节点值与已知属性，因此不会造成观察器循环
     // (characterData/attributes are not observed) and no broken event handlers.
     let observer = null;
 
@@ -359,7 +359,7 @@
         observer.observe(document.body, { childList: true, subtree: true });
     }
 
-    // Update already-created tippy tooltips to the current language (uses recorded originals).
+    // 将已创建的 tippy 提示更新为当前语言（使用记录的原始内容）。
     function refreshTooltips() {
         const elements = document.querySelectorAll('*');
         for (const el of elements) {
@@ -374,7 +374,7 @@
         }
     }
 
-    // Live language switch (no reload): load the dict, then re-translate the page from stored originals.
+    // 实时切换语言（无需刷新）：加载词典后，用记录的原始内容重新翻译页面。
     async function applyLanguage(lang) {
         state.lang = lang;
         try {
@@ -436,7 +436,7 @@
         }
     }
 
-    // brand is declared with `let` in brand.js (shared global lexical binding, not window.brand).
+    // brand 在 brand.js 中以 `let` 声明（共享的全局词法绑定，而非 window.brand）。
     function getBrand() {
         try {
             return typeof brand !== 'undefined' && brand ? brand : {};
@@ -450,8 +450,8 @@
         return (b.app && b.app.language) || 'en';
     }
 
-    // translationMode (via config.brand.app.translationMode): auto | native | google.
-    // Backward compatible: if unset/absent, use Google machine translation (pre-native behavior).
+    // translationMode（对应 config.brand.app.translationMode）：auto | native | google。
+    // 向后兼容：未设置时使用 Google 机器翻译（原生翻译之前的行为）。
     function configMode() {
         const b = getBrand();
         return normalizeMode(b.app && b.app.translationMode) || 'google';
@@ -463,7 +463,7 @@
         return { mode: configMode(), source: 'server' };
     }
 
-    // Per-browser override (set via the in-room picker) wins over the server language.
+    // 浏览器级覆盖（通过房间内选择器设置）优先于服务端语言。
     function resolveLang() {
         const override = getOverride();
         if (override && (override === 'en' || LANG_DISPLAY[override])) return override;
@@ -546,7 +546,7 @@
         const container = document.getElementById('tabLanguages');
         if (!container || document.getElementById('i18nModeSelect')) return;
 
-        // Same card layout as the "Language" field above.
+        // 与上方「语言」字段相同的卡片布局。
         const section = document.createElement('div');
         section.className = 'settings-field notranslate';
 
@@ -609,7 +609,7 @@
         container.appendChild(section);
     }
 
-    // In-room language picker (human-translated languages + English). Switches live without reload.
+    // 房间内语言选择器（人工翻译的语言 + 英语）。可实时切换，无需刷新。
     function renderLanguageSelect(current) {
         const container = document.getElementById('tabLanguages');
         if (!container || document.getElementById('i18nLanguageSelect')) return;
@@ -630,7 +630,7 @@
             }
             select.appendChild(opt);
         }
-        // Reflect a machine-translated (non-native) language if that is the current one.
+        // 若当前语言是机器翻译（无原生文件），也要正确回显。
         if (!matched) {
             const opt = document.createElement('option');
             opt.value = current;
@@ -638,7 +638,7 @@
             opt.selected = true;
             select.appendChild(opt);
         }
-        // Always offer the server default language so a saved override can be reset back to it.
+        // 始终提供服务器默认语言，便于把已保存的覆盖重置回去。
         const cfg = configLang();
         if (cfg !== 'en' && !LANG_DISPLAY[cfg] && cfg !== current) {
             const opt = document.createElement('option');
@@ -649,7 +649,7 @@
 
         select.addEventListener('change', () => {
             const chosen = select.value;
-            // Machine-translated (non-native) languages need a page load for Google; native/English switch live.
+            // 机器翻译（无原生文件）的语言需要刷新页面才能加载 Google；原生/英语可实时切换。
             const needsGoogle = chosen !== 'en' && !LANG_DISPLAY[chosen];
             if (state.googleActive || needsGoogle) {
                 try {
@@ -664,13 +664,13 @@
             applyLanguage(chosen);
         });
 
-        // Place the select right under the "Language:" title (avoids the empty <br> gap below it).
+        // 把下拉框放在「语言：」标题正下方（避免其下方出现空 <br> 间隙）。
         const title = container.querySelector('.title');
         if (title) title.insertAdjacentElement('afterend', select);
         else container.appendChild(select);
     }
 
-    // In 'google' mode the Google combo is the switcher, so reveal it in the Language tab
+    // google 模式下由 Google 下拉框充当切换器，因此在「语言」标签页中显示它
     // (translate.css hides #google_translate_element by default).
     function revealGoogleWidget() {
         const el = document.getElementById('google_translate_element');
@@ -678,7 +678,7 @@
     }
 
     // ####################################################
-    // INIT
+    // 初始化
     // ####################################################
 
     function whenBrandReady() {
@@ -691,7 +691,7 @@
             };
             if (window.brandReady) return finish();
             document.addEventListener('brand:ready', finish, { once: true });
-            // Fallback in case brand is already resolved or brand.js is absent.
+            // 兜底：brand 已就绪或 brand.js 不存在时也能继续。
             setTimeout(finish, 2000);
         });
     }
@@ -731,9 +731,8 @@
             }
         }
 
-        // Whether translate.js may load the Google widget.
-        // English needs no translation, so 'auto' only uses Google for a non-English language
-        // that has no native file.
+        // 是否允许 translate.js 加载 Google 小组件。
+        // 英语无需翻译，因此 'auto' 仅对没有原生文件的非英语语言使用 Google。
         const googleAllowed = mode === 'google' ? true : mode === 'native' ? false : lang !== 'en' && !state.native;
         window.i18n.googleAllowed = googleAllowed;
         state.googleActive = googleAllowed && lang !== 'en' && !state.native;
@@ -746,13 +745,13 @@
         if (!googleAllowed) updateDocumentLanguage();
 
         if (state.native) {
-            // Native human translation: hooks, static pass, picker, observer.
+            // 原生人工翻译：安装钩子、静态处理、语言选择器、观察器。
             installHooks();
             applyStatic();
             renderLanguageSelect(lang);
             installObserver();
         } else if (mode === 'google' || state.googleActive) {
-            // Google machine translation is the switcher (default/backward-compatible) → reveal its combo.
+            // Google 机器翻译由该小组件充当切换器（默认/向后兼容）→ 显示其下拉框。
             revealGoogleWidget();
         } else {
             // 'native'/'auto' mode with English (or no native file): native picker only.
